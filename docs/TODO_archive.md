@@ -8,6 +8,9 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **Measure weekly address churn, around 2026-11-27** (after 4–6 refresh runs): read the "N added, M removed" counts in the `Weekly refresh` commit messages and check the 1% stop line (`data/diff_rules.json` `parcel_rows_max_change`) against real weeks. Unmeasured so far: the address dataset keeps no history. — MEASURED 2026-11-29: largest step +0.090% (3 days), 38 days +0.24%; the 1% line stays (`data/DATA.md` Addresses, "Churn").
+
+
 - [x] **Run the first audit: address → district assignment** (owner asked 2026-11-13; a Fable session). Use the `project-audit` skill with the brief `docs/AUDIT_district_assignment.md`, the top of the ranked list in `docs/AUDIT_LEDGER.md`. Done when `docs/FINDINGS_district_assignment.md` exists with a "What this run got wrong" section, the ledger has its row, `docs/ASSUMPTIONS.md` has its first rows, and follow-ups are TODO items. **Closed 2026-11-13:** run; no level UNSOUND, four CONDITIONAL (`docs/FINDINGS_district_assignment.md`; ledger row 2026-11-13).
 
 
