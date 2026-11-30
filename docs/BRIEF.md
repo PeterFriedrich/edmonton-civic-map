@@ -67,7 +67,7 @@ the brief wins.
 - **2026-10-15** — **The site is built with Vite, and its content-hashed file names are the cache busting** (owner approved the proposal in session). … Rejected: keeping `site/data/` and copying it in CI (a local `vite preview` would show no data); stamping every data URL (2,800 street files would need a hash manifest).
 - **2026-10-16** — **Office holders are built into `officeholders.json`, one row per district in the boundary files: 71 seats** (owner approved the plan in session). … Rejected: publishing either name without review; Edmonton-only ridings.
 - **2026-10-16** — **The diff check is `src/diff_check.py`, offline: it compares a scratch rebuild with `site/public/data` and exits 0 pass, 1 review, 2 stop** (owner approved the plan in session).
-- **2026-10-16** — **The weekly refresh is `.github/workflows/refresh.yml`** (owner approved the proposal in session), as §8 set out: download, rebuild into scratch, `src/diff_check.py`. … Rejected: conditional GETs (sha256 already marks an unchanged file); an unattended agent opening the review PR (the owner's later call).
+- **2026-10-16** — AMENDED 2026-11-30 (a pass lands through a PR the run merges, not a push). … Rejected: conditional GETs (sha256 already marks an unchanged file); an unattended agent opening the review PR (the owner's later call).
 - **2026-10-16** — **A passing refresh may change dates and address files, nothing else** (owner agreed in session).
 - **2026-10-16** — **The about page is `site/about.html`, text approved by the owner in session**, with corrections routed to GitHub issues (owner's choice; no email published).
 - **2026-10-16** — **Provincial boundaries come from the Government of Alberta's "Provincial Electoral Division - Current 2019" layer under OGL – Alberta, not Elections Alberta's shapefile** (owner approved … Rejected: asking Elections Alberta for permission (an explicitly licensed copy exists); taking the layer down meanwhile.
@@ -75,16 +75,18 @@ the brief wins.
 - **2026-10-17** — **Neighbourhood search publishes `site/public/data/neighbourhoods.json`, built from the address index** (owner approved the proposal in session). … Rejected: a 10-address floor (leaves real addresses with a wrong answer); per-district address counts (rewrite the file weekly); neighbourhood outlines (size, and the map draws none).
 - **2026-10-17** — **The share link is the URL fragment, and holds no address unless the reader ticks the box** (owner approved the proposal in session). … Rejected: query parameters (sent to the host); camera in the link.
 - **2026-10-19** — **The browser smoke tests (`npm run smoke`) and `check:dist` run on every PR in `tests.yml`, with no path filter** (owner approved in session). … Rejected for now: the `edmonton-tax-viz` filter-job pattern, whose value is keeping a required check green, and master has no required checks; and branch protection, which would block `refresh.yml`'s …
-- **2026-10-21** — **`master` requires the `test` check, and the weekly refresh pushes with the owner's `HEARTBEAT_TOKEN`** (owner approved in session). … Amends the 2026-10-19 row on smoke tests, which rejected branch protection.
+- **2026-10-21** — AMENDED 2026-11-30 (admins are now enforced; the refresh lands through a PR). … Amends the 2026-10-19 row on smoke tests, which rejected branch protection.
 - **2026-10-21** — **The `/code-review` trial runs here** (owner started it in session): before a PR whose diff touches code, `medium` for `src/`, a data contract or a published number, `low` for tooling, guards and …
 - **2026-11-03** — **A confirmed vacancy lowers an office-holder source's expected count through a `vacancies` entry, never by editing the seat count** (owner approved in session). … Rejected: counting "Vacant" lines in the parsers, because the Assembly lists no empty seats, only a "Former Member".
 - **2026-11-17** — **A confirmed vacancy the publisher lists under an interim label carries that exact label as `listed_as`; only `parse_epsb` reads it** (owner chose this in session over publishing the interim cover … Rejected for now: a published "covered by" field (a data-contract change, needs a plan).
 - **2026-11-03** — **A 403 from ourcommons.ca keeps the published MP rows instead of stopping the refresh** (owner chose this in session, over retry only or running the refresh on this server).
 - **2026-11-25** — **`pages.yml` builds and deploys in separate jobs, and a red run opens or comments on a "Pages deploy failed" issue** (owner approved in session).
+- **2026-11-30** — **A passing weekly refresh lands on master through a PR that the run opens, waits on and merges itself, with `HEARTBEAT_TOKEN`** (owner approved through `server`; same route as `edmonton-tax-viz` …
 
 ## Open work
 
 **Next session**
+- **T-19. Confirm the first refresh that lands through a PR worked end to end.** On the first `Weekly refresh` run after the 2026-11-30 change: its `bot/refresh-*` PR got a `test` run, the run merged it, and the merge started `pages.yml` (GitHub's docs don't say whose identity a …
 
 **Sources still to verify**
 - **T-1. Statistics Canada attribution wording**, before ward populations are published: quote the Statistics Canada Open Licence's required statement in `data/DATA.md` and on the About page.
@@ -115,6 +117,7 @@ the brief wins.
 - **T-17. Reopen "3D never encodes a quantity" for the density lens, or not.** Waits on the owner seeing 2D and 3D density examples from the stack report.
 - **Owner runs:** `claude.ai Project → Sync: docs/BRIEF.md, and data/DATA.md if not synced since S11` — PR #95 regenerated the brief and the web side can't tell it is stale · confirm: a new Project chat quotes the brief's DECISIONS row dated 2026-11-25 · before the next Claude web …
 - **Owner runs:** `claude.ai Project picker: tick docs/BRIEF.md, docs/DECISIONS.md, docs/SPEC_civic_map.md, docs/SPEC_lenses.md, docs/SPEC_data_schema.md, data/DATA.md` — the 2026-10-12 chat saw only the first three (the stack research did later read the lens spec) · confirm: a …
+- **Owner runs:** `GitHub → Settings → Developer settings → fine-grained token behind HEARTBEAT_TOKEN → add Pull requests: Read and write on edmonton-civic-map` — the refresh now opens and merges its own PR (DECISIONS 2026-11-30) · confirm: the next `Weekly refresh` run gets past …
 - **Owner runs:** `git branch -D template-a104a5f` — local branch with one commit (0907fb2) whose patch isn't on master; it's an old draft of the template pull that landed as #91 · confirm: `git branch --list template-a104a5f` prints nothing · low · since 2026-11-25
 - **T-18. A trigger for a past `recheck_dates` entry: yes or no** (audit 2026-11-13, L4; `docs/ASSUMPTIONS.md` DA-7). Nothing compares those dates with today, and 2026-11-02 passed unnoticed. Options: a test that fails, or a refresh step that opens an issue. A CI change, so it …
 - **Owner runs:** `send the City one report of the NOT SENT rows in docs/DATA_ISSUES.md` — defects in City data stay unreported until it goes · confirm: `grep -c "NOT SENT" docs/DATA_ISSUES.md` prints 0 · no deadline · since 2026-10-10

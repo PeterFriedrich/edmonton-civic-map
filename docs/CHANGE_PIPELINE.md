@@ -249,7 +249,7 @@ the point: it shows the owner a gap, such as `master` with no required check.
 | | The description carries `Tested:` and `Undo:` | adopted (owner confirmed 2026-11-20): from #91; used in #82–#83, missing from #84–#90 |
 | | `Risk:` tier set by this repo's path list (list them) | adopted (owner confirmed the paths 2026-11-20): from #91; used in #82–#83 before that. Paths: high: `.github/workflows/`, `src/` (every module feeds published data), `data/diff_rules.json`, `site/public/data/`, `docs/SPEC_data_schema.md`; medium: `scripts/`, `tools/`, `site/src/`, `smoke/`, changed tests; low: docs, `TODO.md`, handoffs, added tests |
 | | Sync note for claude.ai-synced files | adopted: `CLAUDE.md`; habit |
-| | CI green, and `master` requires the `test` check | adopted: `tests.yml` (pytest, guards, build, smoke); branch protection requires `test` since 2026-10-21, and `refresh.yml` pushes with `HEARTBEAT_TOKEN` |
+| | CI green, and `master` requires the `test` check | adopted: `tests.yml` (pytest, guards, build, smoke); branch protection requires `test` since 2026-10-21 (admins included since 2026-11-29), and `refresh.yml` lands through a PR it merges with `HEARTBEAT_TOKEN` |
 | | No timed PR check-ins | adopted: `CLAUDE.md` |
 | Merging | Docs-only self-merge per the core, or `overrides core: self-merge` (name the paths) | adopted: the core rule as written; `CLAUDE.md` has no `overrides core: self-merge` line |
 | | A push after the owner looked is announced on the PR | later: the next push to a PR the owner has looked at; not checked as a habit so far |
