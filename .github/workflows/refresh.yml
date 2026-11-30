@@ -16,8 +16,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read   # the refresh branch, PR and merge use HEARTBEAT_TOKEN
-  issues: write    # the held-change issue
+  contents: read        # the refresh branch, PR and merge use HEARTBEAT_TOKEN
+  issues: write         # the held-change issue
+  pull-requests: read   # reading the refresh PR's state and checks
+  checks: read
+  statuses: read
 
 concurrency:
   group: refresh
@@ -113,8 +116,11 @@ jobs:
       # left open by a failure blocks nothing: the next run has its own branch,
       # and a run that lands closes older refresh PRs as superseded.
       - name: Land the refresh on master through a PR
+        # Writes (create, merge, close) use the PAT; reads use GITHUB_TOKEN, whose
+        # read permissions are granted above, as the PAT's may not cover checks.
         env:
           GH_TOKEN: ${{ secrets.HEARTBEAT_TOKEN }}
+          READ_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -140,13 +146,19 @@ jobs:
             --body "Run $run_url passed the diff check and its tests. The run merges this PR itself once \`test\` passes.")
           echo "$url" > "$PR_FILE"
 
-          # Checks can take minutes to appear, so "missing" means wait. gh exits
-          # non-zero while a check is pending, hence the `|| true`.
+          # Checks can take minutes to appear, so "no checks reported" means wait.
+          # gh exits 8 while a check is pending and 1 when one failed, both with
+          # output; any other error (a 403, say) fails now, not after 40 minutes.
           stage "wait for the test check on $url"
           deadline=$((SECONDS + 2400))
           while :; do
-            bucket=$(gh pr checks "$url" --json name,bucket \
-              --jq '[.[] | select(.name == "test") | .bucket] | first // "missing"' 2>/dev/null || true)
+            rc=0
+            bucket=$(GH_TOKEN="$READ_TOKEN" gh pr checks "$url" --json name,bucket \
+              --jq '[.[] | select(.name == "test") | .bucket] | first // "missing"' 2>"$RUNNER_TEMP/checks_err") || rc=$?
+            if [ -z "$bucket" ] && [ "$rc" -ne 0 ] && ! grep -q "no checks reported" "$RUNNER_TEMP/checks_err"; then
+              echo "::error::cannot read the checks on $url (gh exit $rc): $(head -c 300 "$RUNNER_TEMP/checks_err")"
+              exit 1
+            fi
             bucket=${bucket:-missing}
             case "$bucket" in
               pass) break ;;
@@ -162,7 +174,7 @@ jobs:
 
           stage "merge $url"
           gh pr merge "$url" --merge
-          state=$(gh pr view "$url" --json state --jq .state)
+          state=$(GH_TOKEN="$READ_TOKEN" gh pr view "$url" --json state --jq .state)
           if [ "$state" != "MERGED" ]; then
             echo "::error::$url reads $state after the merge"
             exit 1
@@ -174,7 +186,7 @@ jobs:
           rm -f "$STAGE_FILE"
 
           git push -q origin --delete "$branch" || echo "::warning::merged, but could not delete $branch"
-          for old in $(gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("bot/refresh-")) | .number'); do
+          for old in $(GH_TOKEN="$READ_TOKEN" gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("bot/refresh-")) | .number'); do
             gh pr close "$old" --delete-branch --comment "Superseded by $url." || echo "::warning::could not close #$old"
           done
 

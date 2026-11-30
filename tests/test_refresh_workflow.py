@@ -38,10 +38,28 @@ def test_refresh_waits_for_the_check_tests_yml_runs():
 
 
 def test_refresh_lands_with_the_pat_and_confirms_the_merge():
-    assert "GH_TOKEN: ${{ secrets.HEARTBEAT_TOKEN }}" in LAND, "a GITHUB_TOKEN PR starts no checks; its merge starts no deploy"
-    assert "github.token" not in LAND
-    for need in ("gh pr create", "gh pr checks", "gh pr merge", '!= "MERGED"', "git merge-base --is-ancestor"):
+    """Writes run as the PAT: a GITHUB_TOKEN PR starts no checks, and its merge
+    starts no deploy. Reads run as GITHUB_TOKEN, whose read scopes are granted
+    in the workflow; the PAT may lack Checks."""
+    assert "GH_TOKEN: ${{ secrets.HEARTBEAT_TOKEN }}" in LAND
+    assert "READ_TOKEN: ${{ github.token }}" in LAND
+    for write in ("gh pr create", "gh pr merge", "gh pr close"):
+        line = next(l for l in LAND.splitlines() if write in l)
+        assert "READ_TOKEN" not in line, f"{write} must run as the PAT"
+    for read in ("gh pr checks", "gh pr view", "gh pr list"):
+        line = next(l for l in LAND.splitlines() if read in l)
+        assert 'GH_TOKEN="$READ_TOKEN"' in line, f"{read} should read with GITHUB_TOKEN"
+    perms = REFRESH.split("\npermissions:\n", 1)[1].split("\n\n", 1)[0]
+    for scope in ("pull-requests: read", "checks: read", "statuses: read"):
+        assert scope in perms, f"GITHUB_TOKEN lacks {scope}"
+    for need in ('!= "MERGED"', "git merge-base --is-ancestor"):
         assert need in LAND, f"landing step lost {need!r}"
+
+
+def test_an_unreadable_check_fails_now_not_after_the_wait():
+    """Only "no checks reported" may mean wait; any other gh error stops the run."""
+    assert "2>/dev/null" not in LAND
+    assert re.search(r'grep -q "no checks reported".*\n\s*echo "::error::cannot read the checks', LAND)
 
 
 def test_refresh_branch_is_per_run_so_a_leftover_pr_blocks_nothing():
