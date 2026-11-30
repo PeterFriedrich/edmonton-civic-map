@@ -1,12 +1,12 @@
 # site/public/data/addresses: built by src/build_address_index.py (docs/SPEC_data_schema.md §9)
 
 ## Sources
-coe_parcels  sha256 561a7add4ab38be4ebc81365a8b0715c8117eb1e76559ea276159f347e522ee1  retrieved 2026-11-23T21:45:53Z
-council_ward  source coe_wards  sha256 621dd15a363eff5ba2ab0184a0eaa1cd5f8fd5651b33e348d648b4544e706bcf  retrieved 2026-11-23T21:47:10Z
-public_school_ward  source coe_public_school_wards  sha256 de709551ee15cf0d9b271ffb1e1a965dc94e650af842dd57aadf4bdc5a1029a9  retrieved 2026-11-23T21:47:31Z
-catholic_school_ward  source coe_catholic_school_wards  sha256 4aa3a99505f612ece153bb59a6614d5062796d465b833aab7b78ac36334b9877  retrieved 2026-11-23T21:47:52Z
-provincial_riding  source ab_ridings  sha256 d2e738fe62cb70b8bf95ebd08fb74e62756667e4166cc8d92aa18799136ab361  retrieved 2026-11-23T21:48:36Z
-federal_riding  source fed_ridings  sha256 61e7a57dfe879bfbdc5f91ff46717a8afa97462afcb1db862ad87c570c341904  retrieved 2026-11-23T21:48:52Z
+coe_parcels  sha256 561a7add4ab38be4ebc81365a8b0715c8117eb1e76559ea276159f347e522ee1  retrieved 2026-11-30T22:48:16Z
+council_ward  source coe_wards  sha256 621dd15a363eff5ba2ab0184a0eaa1cd5f8fd5651b33e348d648b4544e706bcf  retrieved 2026-11-30T22:48:49Z
+public_school_ward  source coe_public_school_wards  sha256 de709551ee15cf0d9b271ffb1e1a965dc94e650af842dd57aadf4bdc5a1029a9  retrieved 2026-11-30T22:48:57Z
+catholic_school_ward  source coe_catholic_school_wards  sha256 4aa3a99505f612ece153bb59a6614d5062796d465b833aab7b78ac36334b9877  retrieved 2026-11-30T22:49:05Z
+provincial_riding  source ab_ridings  sha256 d2e738fe62cb70b8bf95ebd08fb74e62756667e4166cc8d92aa18799136ab361  retrieved 2026-11-30T22:49:39Z
+federal_riding  source fed_ridings  sha256 61e7a57dfe879bfbdc5f91ff46717a8afa97462afcb1db862ad87c570c341904  retrieved 2026-11-30T22:49:59Z
 
 ## Counts
 parcel rows in: 299178
