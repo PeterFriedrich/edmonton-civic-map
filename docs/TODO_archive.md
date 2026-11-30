@@ -8,6 +8,8 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-14. About page after the audit:** update the "Provincial boundaries may change" paragraph and the passed 2026-11-02 entry in `recheck_dates`; add a known limit saying the school wards are the City's drawing of the boards' bylaws. — DONE 2026-11-30: provincial paragraph now says the committee reported and what the Assembly did is unconfirmed (T-5); the 2026-11-02 date is replaced by C469B's 2026-12-31 ward report date; known limit "School ward lines" added.
+
 - [x] **Measure weekly address churn, around 2026-11-27** (after 4–6 refresh runs): read the "N added, M removed" counts in the `Weekly refresh` commit messages and check the 1% stop line (`data/diff_rules.json` `parcel_rows_max_change`) against real weeks. Unmeasured so far: the address dataset keeps no history. — MEASURED 2026-11-29: largest step +0.090% (3 days), 38 days +0.24%; the 1% line stays (`data/DATA.md` Addresses, "Churn").
 
 
