@@ -274,7 +274,12 @@ that date). Mondays 10:00 UTC, or by hand. A pass copies the rebuild over
 `site/public/data`, reruns pytest, the site build and the browser check, and
 lands on master through a PR it opens, waits on and merges itself with the
 owner's `HEARTBEAT_TOKEN` (since 2026-11-30; before that it pushed to master
-directly). The merge starts `pages.yml`, which a `GITHUB_TOKEN` merge would not. Anything else fails the run and files one
+directly). The merge starts `pages.yml`, which a `GITHUB_TOKEN` merge would not.
+Proven 2026-11-30 by a hand-started run (46530610547): it opened PR #106 as the
+token's owner, `test` passed on it (run 46531846363), the run merged it
+(c86fd72), and the merge push started `pages.yml` (run 46532021046, success)
+and `tests.yml` on master (46532021027, success); the live data then read
+`last_verified` 2026-11-30. Anything else fails the run and files one
 issue labelled `refresh`, or comments on the open one. While a change is held,
 nothing advances `last_verified`, not only the affected records. Before the commit, `scripts/check_refresh_diff.py` checks
 the tree independently of the diff check: only `last_verified` (plus

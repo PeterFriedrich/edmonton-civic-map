@@ -8,6 +8,11 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-19. Confirm the first refresh that lands through a PR worked end to end.** On the first `Weekly refresh` run after the 2026-11-30 change: its `bot/refresh-*` PR got a `test` run, the run merged it, and the merge started `pages.yml` (GitHub's docs don't say whose identity a merge counts as). If `pages.yml` did not start, the site is not redeployed: start it by hand and fix the trigger. Done when the run, PR and Pages run numbers are in the DECISIONS row of 2026-11-30's evidence or `docs/SPEC_data_schema.md` §8. — DONE 2026-11-30: run 46530610547 → PR #106 → merge c86fd72 → Pages 46532021046 success; recorded in `docs/SPEC_data_schema.md` §8.
+
+
+- [x] **Owner runs:** `GitHub → Settings → Developer settings → fine-grained token behind HEARTBEAT_TOKEN → add Pull requests: Read and write on edmonton-civic-map` — the refresh now opens and merges its own PR (DECISIONS 2026-11-30) · confirm: the next `Weekly refresh` run gets past the stage "open the PR" · before the next Monday refresh · since 2026-11-30
+
 - [x] **T-14. About page after the audit:** update the "Provincial boundaries may change" paragraph and the passed 2026-11-02 entry in `recheck_dates`; add a known limit saying the school wards are the City's drawing of the boards' bylaws. — DONE 2026-11-30: provincial paragraph now says the committee reported and what the Assembly did is unconfirmed (T-5); the 2026-11-02 date is replaced by C469B's 2026-12-31 ward report date; known limit "School ward lines" added.
 
 - [x] **Measure weekly address churn, around 2026-11-27** (after 4–6 refresh runs): read the "N added, M removed" counts in the `Weekly refresh` commit messages and check the 1% stop line (`data/diff_rules.json` `parcel_rows_max_change`) against real weeks. Unmeasured so far: the address dataset keeps no history. — MEASURED 2026-11-29: largest step +0.090% (3 days), 38 days +0.24%; the 1% line stays (`data/DATA.md` Addresses, "Churn").
