@@ -27,8 +27,6 @@ the lines that pass.
 
 ### Next session
 
-- [ ] **T-19. Confirm the first refresh that lands through a PR worked end to end.** On the first `Weekly refresh` run after the 2026-11-30 change: its `bot/refresh-*` PR got a `test` run, the run merged it, and the merge started `pages.yml` (GitHub's docs don't say whose identity a merge counts as). If `pages.yml` did not start, the site is not redeployed: start it by hand and fix the trigger. Done when the run, PR and Pages run numbers are in the DECISIONS row of 2026-11-30's evidence or `docs/SPEC_data_schema.md` §8.
-
 ### Sources still to verify
 
 - [ ] **T-1. Statistics Canada attribution wording**, before ward populations are published: quote the Statistics Canada Open Licence's required statement in `data/DATA.md` and on the About page.
@@ -64,7 +62,6 @@ the lines that pass.
 - [ ] **T-17. Reopen "3D never encodes a quantity" for the density lens, or not.** Waits on the owner seeing 2D and 3D density examples from the stack report.
 - [ ] **Owner runs:** `claude.ai Project → Sync: docs/BRIEF.md, and data/DATA.md if not synced since S11` — PR #95 regenerated the brief and the web side can't tell it is stale · confirm: a new Project chat quotes the brief's DECISIONS row dated 2026-11-25 · before the next Claude web chat · since 2026-11-25
 - [ ] **Owner runs:** `claude.ai Project picker: tick docs/BRIEF.md, docs/DECISIONS.md, docs/SPEC_civic_map.md, docs/SPEC_lenses.md, docs/SPEC_data_schema.md, data/DATA.md` — the 2026-10-12 chat saw only the first three (the stack research did later read the lens spec) · confirm: a new Project chat lists all six from its file list · low · since 2026-10-12
-- [ ] **Owner runs:** `GitHub → Settings → Developer settings → fine-grained token behind HEARTBEAT_TOKEN → add Pull requests: Read and write on edmonton-civic-map` — the refresh now opens and merges its own PR (DECISIONS 2026-11-30) · confirm: the next `Weekly refresh` run gets past the stage "open the PR" · before the next Monday refresh · since 2026-11-30
 - [ ] **Owner runs:** `git branch -D template-a104a5f` — local branch with one commit (0907fb2) whose patch isn't on master; it's an old draft of the template pull that landed as #91 · confirm: `git branch --list template-a104a5f` prints nothing · low · since 2026-11-25
 - [ ] **T-18. A trigger for a past `recheck_dates` entry: yes or no** (audit 2026-11-13, L4; `docs/ASSUMPTIONS.md` DA-7). Nothing compares those dates with today, and 2026-11-02 passed unnoticed. Options: a test that fails, or a refresh step that opens an issue. A CI change, so it waits for the owner.
 - [ ] **Owner runs:** `send the City one report of the NOT SENT rows in docs/DATA_ISSUES.md` — defects in City data stay unreported until it goes · confirm: `grep -c "NOT SENT" docs/DATA_ISSUES.md` prints 0 · no deadline · since 2026-10-10
@@ -76,6 +73,9 @@ the lines that pass.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-19. Confirm the first refresh that lands through a PR worked end to end.** — DONE 2026-11-30 · `docs/TODO_archive.md`
+- [x] **Owner runs:** `HEARTBEAT_TOKEN` gets Pull requests read/write — DONE 2026-11-30 (refresh run 46530610547 opened PR #106) · `docs/TODO_archive.md`
 
 - [x] **T-14. About page after the audit:** — DONE 2026-11-30 · `docs/TODO_archive.md`
 
