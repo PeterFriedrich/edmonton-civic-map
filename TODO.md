@@ -56,7 +56,6 @@ the lines that pass.
 - [ ] **T-12. `docs/ASSUMPTIONS.md` row for the census-day neighbourhood join** (`data/DATA.md` "Ward population"). The district rows DA-1 to DA-8 went in on 2026-11-13. Done when each premise a published number rests on has a row.
 - [ ] **T-13. Flag addresses where sources disagree, whatever their distance from a line** (audit 2026-11-13, L0). A short hand-kept list with a `source_url` per entry; the card says the two maps differ there and links both lookups. A data-contract change: propose the plan first.
 - [ ] **T-15. Repeatable City-versus-board school-ward comparison** through every address, and a sweep of the rest of both ward lines against the bylaw text (audit 2026-11-13, L4; run by hand twice so far). The boards' layers state no licence: compare, do not publish. A new module: propose the plan first.
-- [ ] **T-16. Parcels that lie across a district line** (audit 2026-11-13, L2). Find a City parcel-polygon source and count the parcels each layer's lines cross. Done when the count and the addresses are in `data/DATA.md`, and `docs/ASSUMPTIONS.md` DA-6 has a new status.
 ### Waiting on the owner
 
 - [ ] **T-17. Reopen "3D never encodes a quantity" for the density lens, or not.** Waits on the owner seeing 2D and 3D density examples from the stack report.
@@ -74,6 +73,7 @@ the lines that pass.
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
 
+- [x] **T-16. Parcels that lie across a district line** — DONE 2026-12-01: 23 addresses with the point on the smaller part, 77 house lots cut by a riding line; DA-6 ACCEPTED (`data/DATA.md` "Parcel polygons — City GIS service") · `docs/TODO_archive.md`
 - [x] **T-19. Confirm the first refresh that lands through a PR worked end to end.** — DONE 2026-11-30 · `docs/TODO_archive.md`
 - [x] **Owner runs:** `HEARTBEAT_TOKEN` gets Pull requests read/write — DONE 2026-11-30 (refresh run 46530610547 opened PR #106) · `docs/TODO_archive.md`
 

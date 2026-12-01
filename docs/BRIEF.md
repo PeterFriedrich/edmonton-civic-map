@@ -82,6 +82,7 @@ the brief wins.
 - **2026-11-03** — **A 403 from ourcommons.ca keeps the published MP rows instead of stopping the refresh** (owner chose this in session, over retry only or running the refresh on this server).
 - **2026-11-25** — **`pages.yml` builds and deploys in separate jobs, and a red run opens or comments on a "Pages deploy failed" issue** (owner approved in session).
 - **2026-11-30** — **A passing weekly refresh lands on master through a PR that the run opens, waits on and merges itself, with `HEARTBEAT_TOKEN`** (owner approved through `server`; same route as `edmonton-tax-viz` …
+- **2026-12-01** — **The parcel point stays the unit for an address, and the site shows nothing about parcels that cross a district line** (owner chose this in session over a card note, which would first need a …
 
 ## Open work
 
@@ -110,7 +111,6 @@ the brief wins.
 - **T-12. `docs/ASSUMPTIONS.md` row for the census-day neighbourhood join** (`data/DATA.md` "Ward population"). The district rows DA-1 to DA-8 went in on 2026-11-13. Done when each premise a published number rests on has a row.
 - **T-13. Flag addresses where sources disagree, whatever their distance from a line** (audit 2026-11-13, L0). A short hand-kept list with a `source_url` per entry; the card says the two maps differ there and links both lookups. A data-contract change: propose the plan first.
 - **T-15. Repeatable City-versus-board school-ward comparison** through every address, and a sweep of the rest of both ward lines against the bylaw text (audit 2026-11-13, L4; run by hand twice so far). The boards' layers state no licence: compare, do not publish. A new module: …
-- **T-16. Parcels that lie across a district line** (audit 2026-11-13, L2). Find a City parcel-polygon source and count the parcels each layer's lines cross. Done when the count and the addresses are in `data/DATA.md`, and `docs/ASSUMPTIONS.md` DA-6 has a new status.
 
 **Waiting on the owner**
 - **T-17. Reopen "3D never encodes a quantity" for the density lens, or not.** Waits on the owner seeing 2D and 3D density examples from the stack report.
