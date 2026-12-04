@@ -108,7 +108,7 @@ the brief wins.
 **Tier 2**
 
 **Build**
-- **T-12. `docs/ASSUMPTIONS.md` row for the census-day neighbourhood join** (`data/DATA.md` "Ward population"). The district rows DA-1 to DA-8 went in on 2026-11-13. Done when each premise a published number rests on has a row.
+- **T-12. `docs/ASSUMPTIONS.md` rows for the 2021 census population, when a published number first uses it** (`data/DATA.md` "Ward population"). Waiting: on 2026-12-04 nothing in `src/` or `site/` read `eg3i-f4bj`, and the index takes a row only once a published number rests on …
 - **T-13. Flag addresses where sources disagree, whatever their distance from a line** (audit 2026-11-13, L0). A short hand-kept list with a `source_url` per entry; the card says the two maps differ there and links both lookups. A data-contract change: propose the plan first.
 - **T-15. Repeatable City-versus-board school-ward comparison** through every address, and a sweep of the rest of both ward lines against the bylaw text (audit 2026-11-13, L4; run by hand twice so far). The boards' layers state no licence: compare, do not publish. A new module: …
 
