@@ -8,6 +8,8 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-18. A trigger for a past `recheck_dates` entry: yes or no** — DONE 2026-12-04: owner chose option 2; refresh.yml's `recheck` job opens one issue per passed date (`scripts/recheck_due.py`), DA-7 VERIFIED for detection · (audit 2026-11-13, L4; `docs/ASSUMPTIONS.md` DA-7). Nothing compares those dates with today, and 2026-11-02 passed unnoticed. Options: a test that fails, or a refresh step that opens an issue. A CI change, so it waits for the owner.
+
 - [x] **T-16. Parcels that lie across a district line** (audit 2026-11-13, L2). Find a City parcel-polygon source and count the parcels each layer's lines cross. Done when the count and the addresses are in `data/DATA.md`, and `docs/ASSUMPTIONS.md` DA-6 has a new status.
 
 - [x] **T-19. Confirm the first refresh that lands through a PR worked end to end.** On the first `Weekly refresh` run after the 2026-11-30 change: its `bot/refresh-*` PR got a `test` run, the run merged it, and the merge started `pages.yml` (GitHub's docs don't say whose identity a merge counts as). If `pages.yml` did not start, the site is not redeployed: start it by hand and fix the trigger. Done when the run, PR and Pages run numbers are in the DECISIONS row of 2026-11-30's evidence or `docs/SPEC_data_schema.md` §8. — DONE 2026-11-30: run 46530610547 → PR #106 → merge c86fd72 → Pages 46532021046 success; recorded in `docs/SPEC_data_schema.md` §8.
