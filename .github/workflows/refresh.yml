@@ -9,6 +9,8 @@ name: Weekly refresh
 # No "all fine" issue: last_verified on the site is the heartbeat, and the page
 # warns when it stops advancing (site/public/data/staleness.json).
 # One run, no retry loop: a broken scraper fails closed (src/download.py).
+# The `recheck` job, separate so neither blocks the other, opens one issue per
+# passed date in staleness.json's recheck_dates (scripts/recheck_due.py).
 
 on:
   schedule:
@@ -226,3 +228,34 @@ jobs:
           else
             gh issue create --label refresh --title "Weekly refresh $( [ -f "$STAGE_FILE" ] && echo "did not land" || echo held ) $(date -u +%F)" --body-file "$RUNNER_TEMP/issue.md"
           fi
+
+  recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      # One open issue per passed date; an open one is left alone. Closing it
+      # while the entry stays past opens a new one the next Monday, so what
+      # clears it is replacing or removing the entry.
+      - name: Open an issue for each passed recheck date
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/recheck_due.py --out "$RUNNER_TEMP/recheck"
+          shopt -s nullglob
+          files=("$RUNNER_TEMP"/recheck/*.md)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "no recheck date has passed"
+            exit 0
+          fi
+          gh label create recheck --color fbca04 --description "A recheck date in staleness.json has passed" --force
+          for f in "${files[@]}"; do
+            title="Recheck date passed: $(basename "$f" .md)"
+            open=$(gh issue list --label recheck --state open --limit 100 --json number,title --jq ".[] | select(.title == \"$title\") | .number")
+            if [ -n "$open" ]; then
+              echo "already open: #$open $title"
+            else
+              gh issue create --label recheck --title "$title" --body-file "$f"
+            fi
+          done

@@ -75,3 +75,12 @@ def test_refresh_job_outlasts_the_check_wait():
 def test_failure_issue_names_the_stage_that_stopped():
     issue = _step("File the held change or failure")
     assert 'cat "$STAGE_FILE"' in issue and 'stage "' in LAND
+
+
+def test_the_recheck_job_runs_apart_from_the_refresh():
+    """It must not wait on the refresh (a held refresh would hide the date) nor
+    block it, and it must run the script the tests cover."""
+    job = REFRESH.split("\n  recheck:\n", 1)[1]
+    assert "needs:" not in job
+    assert "python3 scripts/recheck_due.py --out" in job
+    assert "--state open" in job and "gh issue create --label recheck" in job

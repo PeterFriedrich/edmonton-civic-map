@@ -62,7 +62,6 @@ the lines that pass.
 - [ ] **Owner runs:** `claude.ai Project → Sync: docs/BRIEF.md, and data/DATA.md if not synced since S11` — PR #95 regenerated the brief and the web side can't tell it is stale · confirm: a new Project chat quotes the brief's DECISIONS row dated 2026-11-25 · before the next Claude web chat · since 2026-11-25
 - [ ] **Owner runs:** `claude.ai Project picker: tick docs/BRIEF.md, docs/DECISIONS.md, docs/SPEC_civic_map.md, docs/SPEC_lenses.md, docs/SPEC_data_schema.md, data/DATA.md` — the 2026-10-12 chat saw only the first three (the stack research did later read the lens spec) · confirm: a new Project chat lists all six from its file list · low · since 2026-10-12
 - [ ] **Owner runs:** `git branch -D template-a104a5f` — local branch with one commit (0907fb2) whose patch isn't on master; it's an old draft of the template pull that landed as #91 · confirm: `git branch --list template-a104a5f` prints nothing · low · since 2026-11-25
-- [ ] **T-18. A trigger for a past `recheck_dates` entry: yes or no** (audit 2026-11-13, L4; `docs/ASSUMPTIONS.md` DA-7). Nothing compares those dates with today, and 2026-11-02 passed unnoticed. Options: a test that fails, or a refresh step that opens an issue. A CI change, so it waits for the owner.
 - [ ] **Owner runs:** `send the City one report of the NOT SENT rows in docs/DATA_ISSUES.md` — defects in City data stay unreported until it goes · confirm: `grep -c "NOT SENT" docs/DATA_ISSUES.md` prints 0 · no deadline · since 2026-10-10
 - [ ] **Owner runs:** `send the City the community-league open-data request (Claude drafts on asking) via the portal's dataset request or Mapdesk@Edmonton.ca` — the communities lens uses neighbourhoods only until the City answers · confirm: the City's answer is recorded in `data/DATA.md` "Community leagues — City GIS service" · low, can go with the defect report · since 2026-10-17
   Request details (owner decided 2026-10-17 to ask). The layer exists: `GDB.V_COMMUNITY_LEAGUES` on `gis.edmonton.ca/arcgisintegration/.../DPIM/DPIM_FS/FeatureServer/12`, 163 leagues with bylaw boundary text, no licence stated; the City's printed league map (2024-04-02) is no-reproduction (`data/DATA.md`, "Community leagues — City GIS service"). Ask via the open data portal's dataset request or Mapdesk@Edmonton.ca: publish under OGL – City of Edmonton, without the staff-logon and mailing-address columns. Done when the City has answered and the answer is recorded.
@@ -72,6 +71,8 @@ the lines that pass.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-18. A trigger for a past `recheck_dates` entry: yes or no** — DONE 2026-12-04: refresh.yml `recheck` job opens one issue per passed date; DA-7 VERIFIED for detection · `docs/TODO_archive.md`
 
 - [x] **T-16. Parcels that lie across a district line** — DONE 2026-12-01: 23 addresses with the point on the smaller part, 77 house lots cut by a riding line; DA-6 ACCEPTED (`data/DATA.md` "Parcel polygons — City GIS service") · `docs/TODO_archive.md`
 - [x] **T-19. Confirm the first refresh that lands through a PR worked end to end.** — DONE 2026-11-30 · `docs/TODO_archive.md`
