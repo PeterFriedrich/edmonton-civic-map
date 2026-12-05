@@ -244,7 +244,7 @@ jobs:
         run: |
           title="ourcommons.ca refused the MP download"
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          open=$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq ".[] | select(.title == \"$title\") | .number")
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq "[.[] | select(.title == \"$title\") | .number] | first // empty")
           if [ ! -f data/raw/ca_mps.blocked ]; then
             if [ -n "$open" ] && [ "$DOWNLOAD_OUTCOME" = success ]; then
               gh issue close "$open" --comment "Run $run_url downloaded the MP list again."
@@ -297,7 +297,7 @@ jobs:
           gh label create recheck --color fbca04 --description "A recheck date in staleness.json has passed" --force
           for f in "${files[@]}"; do
             title="Recheck date passed: $(basename "$f" .md)"
-            open=$(gh issue list --label recheck --state open --limit 100 --json number,title --jq ".[] | select(.title == \"$title\") | .number")
+            open=$(gh issue list --label recheck --state open --limit 100 --json number,title --jq "[.[] | select(.title == \"$title\") | .number] | first // empty")
             if [ -n "$open" ]; then
               echo "already open: #$open $title"
             else
