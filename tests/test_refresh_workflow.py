@@ -84,3 +84,15 @@ def test_the_recheck_job_runs_apart_from_the_refresh():
     assert "needs:" not in job
     assert "python3 scripts/recheck_due.py --out" in job
     assert "--state open" in job and "gh issue create --label recheck" in job
+
+
+def test_a_refused_mp_download_is_reported_without_failing_the_run():
+    """DECISIONS 2026-12-05: the 2026-11-03 fallback keeps a blocked run green, so
+    this step must run after any outcome, never fail the run, and close the issue
+    only when the download step itself succeeded."""
+    step = _step("Report a refused MP download").split("\n  recheck:\n", 1)[0]
+    assert "if: always()" in step and "continue-on-error: true" in step
+    assert "data/raw/ca_mps.blocked" in step
+    assert "DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}" in step
+    assert re.search(r'"\$DOWNLOAD_OUTCOME" = success \]; then\n\s+gh issue close', step)
+    assert "id: download\n        run: python -m src.download" in REFRESH

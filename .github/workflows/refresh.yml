@@ -77,6 +77,7 @@ jobs:
           echo "PR_FILE=$RUNNER_TEMP/land_pr" >> "$GITHUB_ENV"
 
       - name: Download every source
+        id: download
         run: python -m src.download
 
       - name: Rebuild into scratch
@@ -229,6 +230,50 @@ jobs:
             gh issue create --label refresh --title "Weekly refresh $( [ -f "$STAGE_FILE" ] && echo "did not land" || echo held ) $(date -u +%F)" --body-file "$RUNNER_TEMP/issue.md"
           fi
 
+      # A refused MP download keeps the published rows and the run stays green
+      # (DECISIONS 2026-11-03), so say so in one open issue, commented on each
+      # blocked week, until the download works again. Closing needs a download
+      # step that succeeded: a run that stopped before ca_mps left no marker.
+      # Never fails the run.
+      - name: Report a refused MP download
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
+        run: |
+          title="ourcommons.ca refused the MP download"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq "[.[] | select(.title == \"$title\") | .number] | first // empty")
+          if [ ! -f data/raw/ca_mps.blocked ]; then
+            if [ -n "$open" ] && [ "$DOWNLOAD_OUTCOME" = success ]; then
+              gh issue close "$open" --comment "Run $run_url downloaded the MP list again."
+            fi
+            exit 0
+          fi
+          stop=$(python3 - <<'PY'
+          import datetime as dt, json
+          rows = [r for r in json.load(open("site/public/data/officeholders.json")) if r["body"] == "house_of_commons"]
+          last = min(r["last_verified"] for r in rows)
+          days = json.load(open("site/public/data/staleness.json"))["officeholders_days"]
+          print(f"The kept MP rows were last verified {last}. The build stops once they are more than {days} days old, so the first refresh after {dt.date.fromisoformat(last) + dt.timedelta(days=days)} fails unless a download works before then.")
+          PY
+          ) || stop="Could not read the kept MP rows' last_verified; see the run log."
+          {
+            echo "ourcommons.ca still refused the MP download after its retries, so the refresh kept the published MP rows (DECISIONS 2026-11-03). Run: $run_url"
+            echo
+            echo "$stop"
+            echo
+            echo "Marker: \`$(head -c 500 data/raw/ca_mps.blocked)\`"
+            echo
+            echo "A later run that downloads the list closes this issue."
+          } > "$RUNNER_TEMP/ca_mps.md"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body-file "$RUNNER_TEMP/ca_mps.md"
+          else
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/ca_mps.md"
+          fi
+
   recheck:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -252,7 +297,7 @@ jobs:
           gh label create recheck --color fbca04 --description "A recheck date in staleness.json has passed" --force
           for f in "${files[@]}"; do
             title="Recheck date passed: $(basename "$f" .md)"
-            open=$(gh issue list --label recheck --state open --limit 100 --json number,title --jq ".[] | select(.title == \"$title\") | .number")
+            open=$(gh issue list --label recheck --state open --limit 100 --json number,title --jq "[.[] | select(.title == \"$title\") | .number] | first // empty")
             if [ -n "$open" ]; then
               echo "already open: #$open $title"
             else
