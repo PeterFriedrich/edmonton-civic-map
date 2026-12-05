@@ -168,6 +168,16 @@ def test_committed_disagreements_are_the_csv_checked_against_the_committed_index
     assert {e["other_district"] for e in published} <= seats, "every board ward shown has a trustee"
 
 
+def test_a_board_layer_contributes_only_a_ward_id_and_a_link(committed):
+    """The boards' ward layers state no licence (DECISIONS 2026-12-05, licence row): we
+    publish the ward id at each listed address and a link to the layer, never geometry
+    or other attributes read from it."""
+    published = json.loads((ADDR.parent / "disagreements.json").read_text(encoding="utf-8"))
+    allowed = {"address", "layer", "city_district", "other_district", "publisher", "city_source_url",
+               "source_url", "last_verified"}
+    assert all(set(e) == allowed for e in published)
+
+
 def test_a_disagreement_listed_twice_stops_the_build(tmp_path):
     with pytest.raises(bb.BuildError, match="listed twice"):
         _disagreements(tmp_path, [ROW, dict(ROW, other_district="catholic_school_ward:w")])
