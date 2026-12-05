@@ -8,6 +8,8 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-13. Flag addresses where sources disagree, whatever their distance from a line** (audit 2026-11-13, L0). A short hand-kept list with a `source_url` per entry; the card says the two maps differ there and links both lookups. A data-contract change: propose the plan first. **Closed 2026-12-05:** `data/source_disagreements.csv` → `site/public/data/disagreements.json`; the card shows both trustees (DECISIONS 2026-12-05).
+
 - [x] **T-18. A trigger for a past `recheck_dates` entry: yes or no** — DONE 2026-12-04: owner chose option 2; refresh.yml's `recheck` job opens one issue per passed date (`scripts/recheck_due.py`), DA-7 VERIFIED for detection · (audit 2026-11-13, L4; `docs/ASSUMPTIONS.md` DA-7). Nothing compares those dates with today, and 2026-11-02 passed unnoticed. Options: a test that fails, or a refresh step that opens an issue. A CI change, so it waits for the owner.
 
 - [x] **T-16. Parcels that lie across a district line** (audit 2026-11-13, L2). Find a City parcel-polygon source and count the parcels each layer's lines cross. Done when the count and the addresses are in `data/DATA.md`, and `docs/ASSUMPTIONS.md` DA-6 has a new status.

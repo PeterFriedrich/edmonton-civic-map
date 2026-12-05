@@ -85,6 +85,7 @@ the brief wins.
 - **2026-12-01** — **The parcel point stays the unit for an address, and the site shows nothing about parcels that cross a district line** (owner chose this in session over a card note, which would first need a …
 - **2026-12-04** — **A passed `recheck_dates` entry opens a GitHub issue, from a `recheck` job in `refresh.yml`** (owner chose this in session over a test that fails, which would turn every PR red until someone acted; …
 - **2026-12-05** — **A refused MP download opens or comments on one issue, "ourcommons.ca refused the MP download", and a later run that downloads the list closes it** (owner approved the plan in session).
+- **2026-12-05** — **An address where a board's own ward layer gives another ward than the City's shows both trustees, with a note naming both maps** (owner chose both trustees over the City's answer plus a note, and … Rejected: widening the near-edge note (tens of thousands of addresses for a handful); a bit in the street records (changes the record format for three addresses).
 
 ## Open work
 
@@ -111,7 +112,6 @@ the brief wins.
 
 **Build**
 - **T-12. `docs/ASSUMPTIONS.md` rows for the 2021 census population, when a published number first uses it** (`data/DATA.md` "Ward population"). Waiting: on 2026-12-04 nothing in `src/` or `site/` read `eg3i-f4bj`, and the index takes a row only once a published number rests on …
-- **T-13. Flag addresses where sources disagree, whatever their distance from a line** (audit 2026-11-13, L0). A short hand-kept list with a `source_url` per entry; the card says the two maps differ there and links both lookups. A data-contract change: propose the plan first.
 - **T-15. Repeatable City-versus-board school-ward comparison** through every address, and a sweep of the rest of both ward lines against the bylaw text (audit 2026-11-13, L4; run by hand twice so far). The boards' layers state no licence: compare, do not publish. A new module: …
 
 **Waiting on the owner**

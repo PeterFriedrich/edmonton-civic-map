@@ -9,7 +9,9 @@ prototype/pip.js under node, a second implementation of the lookup:
 1. against the full-resolution source layers: must match the stored districts;
 2. against the published, simplified boundary files: every record's point must
    give its stored districts, so a click on an address agrees with typing it.
-Either failing stops the build. So does a parcel row left unaccounted for.
+Either failing stops the build. So does a parcel row left unaccounted for, and
+so does an entry in data/source_disagreements.csv that no longer holds; the
+entries are written to site/public/data/disagreements.json.
 
     python -m src.build_address_index [--raw data/raw] [--out site/public/data]
 """
@@ -162,6 +164,45 @@ def check_published(streets, boundaries_dir):
         log.info("check 2, %s: all %d records agree with the published boundaries", lid, len(recs))
 
 
+DISAGREEMENTS = REPO / "data" / "source_disagreements.csv"
+DISAGREEMENT_FIELDS = ("street", "house_number", "layer", "city_district", "other_district", "publisher",
+                       "city_source_url", "source_url", "last_verified", "approved")
+
+
+def read_disagreements(path, streets, district_ids):
+    """Addresses where another publisher's layer gives a different district (TODO T-13),
+    from the hand-kept CSV; the owner approves every row. Each row must still hold:
+    if the City's district at the address is no longer the one listed, the entry is
+    stale, and the build stops for a person to re-check both layers."""
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    out, problems = [], []
+    for r in rows:
+        where = f"{r.get('house_number')} {r.get('street')} ({r.get('layer')})"
+        empty = [k for k in DISAGREEMENT_FIELDS if not (r.get(k) or "").strip()]
+        if empty:
+            problems.append(f"{where}: empty {', '.join(empty)}")
+            continue
+        if r["layer"] not in LAYERS:
+            problems.append(f"{where}: unknown layer")
+            continue
+        j = LAYERS.index(r["layer"])
+        recs = streets.get(r["street"], {}).get(r["house_number"])
+        if not recs:
+            problems.append(f"{where}: not in the address index")
+            continue
+        city = sorted({rec[2 + j] for rec in recs})
+        if city != [r["city_district"]]:
+            problems.append(f"{where}: the City's layer now gives {city}, the entry says {r['city_district']}")
+        if r["other_district"] not in district_ids[r["layer"]] or r["other_district"] == r["city_district"]:
+            problems.append(f"{where}: other_district {r['other_district']} is not another district of the layer")
+        out.append({"address": f"{r['house_number']} {r['street']}", **{k: r[k] for k in DISAGREEMENT_FIELDS[2:]
+                                                                        if k != "approved"}})
+    if problems:
+        raise bb.BuildError(f"{path.name}: review each entry against both layers: " + "; ".join(problems))
+    return sorted(out, key=lambda e: (e["address"], e["layer"]))
+
+
 def manifest(parcel_fetch, layer_fetches, rows, streets, split, dist, near, files):
     n_recs = sum(len(rs) for h in streets.values() for rs in h.values())
     lines = [
@@ -200,7 +241,7 @@ def manifest(parcel_fetch, layer_fetches, rows, streets, split, dist, near, file
     return "\n".join(lines)
 
 
-def build(raw, out):
+def build(raw, out, disagreements=DISAGREEMENTS):
     rows, lon, lat, parcel_fetch = read_parcels(raw)
     x, y = Transformer.from_crs("EPSG:4326", bb.METRIC, always_xy=True).transform(lon, lat)
     pts = shapely.points(x, y)
@@ -213,6 +254,7 @@ def build(raw, out):
 
     check_full_resolution(layers, lon, lat, dist)
     check_published(streets, out / "boundaries")
+    disputed = read_disagreements(disagreements, streets, {lid: set(layers[lid]) for lid in LAYERS})
 
     files, index = {}, []
     for street in sorted(streets):
@@ -238,16 +280,19 @@ def build(raw, out):
     shutil.rmtree(final, ignore_errors=True)
     partial.rename(final)
     log.info("wrote %d files to %s", len(files) + 1, final)
+    (out / "disagreements.json").write_text(json.dumps(disputed, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    log.info("wrote %d source disagreements", len(disputed))
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--raw", type=Path, default=REPO / "data" / "raw")
     ap.add_argument("--out", type=Path, default=REPO / "site" / "public" / "data")
+    ap.add_argument("--disagreements", type=Path, default=DISAGREEMENTS)
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     try:
-        build(args.raw, args.out)
+        build(args.raw, args.out, args.disagreements)
     except bb.BuildError as e:
         log.error("FAILED: %s", e)
         return 1

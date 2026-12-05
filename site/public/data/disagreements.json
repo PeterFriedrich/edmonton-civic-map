@@ -1,0 +1,32 @@
+[
+ {
+  "address": "15928 MANNING DRIVE NW",
+  "layer": "catholic_school_ward",
+  "city_district": "catholic_school_ward:72",
+  "other_district": "catholic_school_ward:73",
+  "publisher": "Edmonton Catholic Schools",
+  "city_source_url": "https://data.edmonton.ca/d/pwzf-sjj2",
+  "source_url": "https://azimuth.epsb.ca/server/rest/services/Hosted/FC_ECSD_Wards_2025/FeatureServer/227",
+  "last_verified": "2026-12-05"
+ },
+ {
+  "address": "17611 34 STREET NW",
+  "layer": "catholic_school_ward",
+  "city_district": "catholic_school_ward:72",
+  "other_district": "catholic_school_ward:73",
+  "publisher": "Edmonton Catholic Schools",
+  "city_source_url": "https://data.edmonton.ca/d/pwzf-sjj2",
+  "source_url": "https://azimuth.epsb.ca/server/rest/services/Hosted/FC_ECSD_Wards_2025/FeatureServer/227",
+  "last_verified": "2026-12-05"
+ },
+ {
+  "address": "610 CALGARY TRAIL NW",
+  "layer": "public_school_ward",
+  "city_district": "public_school_ward:I",
+  "other_district": "public_school_ward:H",
+  "publisher": "Edmonton Public Schools",
+  "city_source_url": "https://data.edmonton.ca/d/d7pj-rist",
+  "source_url": "https://azimuth.epsb.ca/server/rest/services/Hosted/EPSB_Wards_2025/FeatureServer/264",
+  "last_verified": "2026-12-05"
+ }
+]

@@ -3,6 +3,7 @@
 The two pip.js cross-checks (docs/SPEC_data_schema.md §9.5, checks 1 and 2)
 need the downloaded sources and node, so they run inside the build. Here: the
 pieces they rest on, and §9.5 check 4, the shape of what is committed."""
+import csv
 import importlib
 import json
 import sys
@@ -114,3 +115,51 @@ def test_manifest_accounts_for_every_parcel_row(committed):
     rows_in = int(text.split("parcel rows in: ")[1].split("\n")[0])
     accounted = int(text.split("parcel rows accounted for: ")[1].split("\n")[0])
     assert rows_in == accounted > 0
+
+
+# --- data/source_disagreements.csv (TODO T-13) ------------------------------------
+
+ROW = {"street": "A ST", "house_number": "1", "layer": "catholic_school_ward",
+       "city_district": "catholic_school_ward:72", "other_district": "catholic_school_ward:73",
+       "publisher": "Edmonton Catholic Schools", "city_source_url": "https://data.edmonton.ca/d/pwzf-sjj2",
+       "source_url": "https://example.org/layer", "last_verified": "2026-12-05", "approved": "2026-12-05"}
+IDS = {lid: {f"{lid}:{d}" for d in ("72", "73", "w")} for lid in ai.LAYERS}
+
+
+def _disagreements(tmp_path, rows, catholic=("catholic_school_ward:72",)):
+    p = tmp_path / "source_disagreements.csv"
+    with open(p, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=ai.DISAGREEMENT_FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+    recs = [[53.5, -113.5, "w", "s", c, "p", "f", 0] for c in catholic]
+    return ai.read_disagreements(p, {"A ST": {"1": recs}}, IDS)
+
+
+def test_a_disagreement_that_still_holds_is_published_without_the_approval_date(tmp_path):
+    (e,) = _disagreements(tmp_path, [ROW])
+    assert e["address"] == "1 A ST" and e["other_district"] == "catholic_school_ward:73"
+    assert e["source_url"] and e["last_verified"] and "approved" not in e
+
+
+def test_a_disagreement_stops_the_build_once_the_city_district_changes(tmp_path):
+    with pytest.raises(bb.BuildError, match="now gives"):
+        _disagreements(tmp_path, [ROW], catholic=("catholic_school_ward:73",))
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"house_number": "2"}, "not in the address index"),
+    ({"other_district": "catholic_school_ward:72"}, "not another district"),
+    ({"approved": ""}, "empty approved"),
+])
+def test_a_disagreement_entry_that_does_not_hold_stops_the_build(tmp_path, change, message):
+    with pytest.raises(bb.BuildError, match=message):
+        _disagreements(tmp_path, [dict(ROW, **change)])
+
+
+def test_committed_disagreements_are_the_csv_checked_against_the_committed_index(committed):
+    streets, layers, ids = committed
+    index = {s: json.loads((ADDR / f).read_text(encoding="utf-8")) for s, f in streets}
+    published = json.loads((ADDR.parent / "disagreements.json").read_text(encoding="utf-8"))
+    assert published == ai.read_disagreements(ai.DISAGREEMENTS, index, ids)
+    assert published, "the three addresses of TODO T-13 are listed"

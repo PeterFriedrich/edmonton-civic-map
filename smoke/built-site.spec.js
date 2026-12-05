@@ -50,6 +50,23 @@ test("an address lookup shows every level, then the map draws", async ({ page })
   w.check();
 });
 
+// Where a board's own map gives another ward than the City's (data/source_disagreements.csv,
+// TODO T-13), both trustees show with a note, typed or opened from a link.
+test("an address where the board's map differs shows both trustees", async ({ page }) => {
+  const w = watch(page);
+  await page.goto("./");
+  await page.getByRole("combobox", { name: "Address" }).fill("610 calgary trail");
+  await page.getByRole("option", { name: "610 Calgary Trail NW" }).click();
+  const results = page.locator("#results");
+  await expect(results.getByRole("heading", { name: "610 Calgary Trail NW" })).toBeVisible();
+  await expect(results.getByText("The City's map puts this address in EPSB Ward I; the map published by Edmonton Public Schools puts it in EPSB Ward H.").first()).toBeVisible();
+  await expect(results.locator(".card")).toHaveCount(7); // 5 levels, the mayor, and the second trustee
+  await page.goto("about:blank");
+  await page.goto("./#a=610+Calgary+Trail+NW");
+  await expect(results.locator(".card")).toHaveCount(7);
+  w.check();
+});
+
 // A neighbourhood is found before an address is typed. Walker is divided between
 // two federal districts (data/DATA.md, "Neighbourhoods"): both show, with a note.
 test("a neighbourhood lookup shows its districts and names a divided level", async ({ page }) => {

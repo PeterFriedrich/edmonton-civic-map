@@ -45,7 +45,7 @@ const OFFICIAL_LOOKUP = {
   federal_riding: ["Elections Canada, Find your electoral district", "https://www.elections.ca/Scripts/vis/FindED?L=e"],
 };
 
-const state = { layers: null, seats: null, stale: null, names: {}, boundaries: {}, streets: null, hoods: null, files: new Map(), map: null, last: null,
+const state = { layers: null, seats: null, stale: null, names: {}, boundaries: {}, streets: null, hoods: null, disputed: new Map(), files: new Map(), map: null, last: null,
   sel: null, view: { lines: "council_ward", tilt: false } };
 
 const ready = Promise.all([
@@ -67,6 +67,8 @@ const boundariesReady = ready.then(() => Promise.all(state.layers.map(async (l) 
 const streetsReady = getJSON("data/addresses/streets.json").then((s) => (state.streets = s));
 // A few kB, so a neighbourhood can be found before the street list arrives.
 const hoodsReady = getJSON("data/neighbourhoods.json").then((h) => (state.hoods = h));
+// Addresses where a board's own map gives another ward than the City's (data/source_disagreements.csv).
+const disputedReady = getJSON("data/disagreements.json").then((d) => (state.disputed = new Map(d.map((e) => [`${e.address}|${e.layer}`, e]))));
 
 function fail(err) {
   console.error(err);
@@ -104,13 +106,13 @@ function card(seat, notes = [], warns = []) {
   );
 }
 
-// One entry per layer: { layer, ids: [district_id...], near: bool, kind: "split"|"overlap"|"gap"|null }
+// One entry per layer: { layer, ids: [district_id...], near: bool, kind: "split"|"overlap"|"gap"|null, disputed? }
 function render(title, perLayer, point, what = "This address", hood = null) {
   const out = $("results");
   out.replaceChildren(el("h2", { tabindex: "-1" }, title));
   if (state.sel) out.append(shareControl(state.sel));
   if (hood) out.append(el("p", { class: "meta" }, "Neighbourhood boundary: ", link(hood.source_url, SOURCES[hood.source_id] || hood.source_id), ` · last checked ${hood.last_verified}`));
-  for (const { layer, ids, near, kind } of perLayer) {
+  for (const { layer, ids, near, kind, disputed } of perLayer) {
     const noun = NOUN[layer.id];
     const [lookupName, lookupUrl] = OFFICIAL_LOOKUP[layer.id];
     const notes = [], warns = [];
@@ -119,6 +121,8 @@ function render(title, perLayer, point, what = "This address", hood = null) {
     if (kind === "split") notes.push([`This address has parcels in more than one ${noun}. Each is shown.`]);
     if (kind === "overlap") notes.push([`This point falls where two ${noun}s overlap in the published boundaries. Both are shown.`]);
     if (kind === "divided") notes.push([`${hood.name} is divided between ${ids.length} ${noun}s. Each is shown; search an address in ${hood.name} to see which one applies.`]);
+    if (disputed) notes.push([`The City's map puts this address in ${state.names[disputed.city_district]}; the map published by ${disputed.publisher} puts it in ${state.names[disputed.other_district]}. Both are shown. Confirm with the official lookup: `,
+      link(lookupUrl, lookupName), `. Maps compared ${disputed.last_verified}: `, link(disputed.city_source_url, "the City's layer"), ", ", link(disputed.source_url, `the ${disputed.publisher} layer`), "."]);
     if (near) notes.push([`${what} is within ${layer.near_boundary_m} m of a ${noun} boundary. Confirm with the official lookup: `, link(lookupUrl, lookupName), "."]);
     if (!ids.length) {
       out.append(el("p", { class: "notice" }, `No ${noun} found at this point; it may sit in a small gap between published boundaries. Check `, link(lookupUrl, lookupName), "."));
@@ -198,15 +202,19 @@ function choose(o) {
     return;
   }
   input.value = o.label;
-  lookupAddress(o.label, o.recs);
+  lookupAddress(o.label, o.recs, `${o.house} ${o.street.name}`);
 }
 
-function lookupAddress(label, recs) {
-  Promise.all([ready, boundariesReady]).then(() => {
+// `key` is the house number and the street as the index spells it: "610 CALGARY TRAIL NW".
+function lookupAddress(label, recs, key) {
+  Promise.all([ready, boundariesReady, disputedReady]).then(() => {
     const perLayer = state.layers.map((layer, i) => {
       const ids = [...new Set(recs.map((r) => r[2 + i]))];
       const near = recs.some((r) => r[7] & (1 << i));
-      return { layer, ids, near, kind: ids.length > 1 ? "split" : null };
+      const disputed = state.disputed.get(`${key}|${layer.id}`);
+      const kind = ids.length > 1 ? "split" : null;
+      if (disputed && !ids.includes(disputed.other_district)) ids.push(disputed.other_district);
+      return { layer, ids, near, kind, disputed };
     });
     state.sel = { kind: "address", label, ids: perLayer.flatMap((p) => p.ids) };
     render(label, perLayer, [recs[0][1], recs[0][0]]);
@@ -363,7 +371,7 @@ async function openLink() {
     const recs = (await streetFile(s.file))[house];
     if (recs) {
       input.value = sel.label;
-      return lookupAddress(sel.label, recs);
+      return lookupAddress(sel.label, recs, `${house} ${s.name}`);
     }
   }
   notice(`The address in this link, ${sel.label}, is not in the current address list.`);

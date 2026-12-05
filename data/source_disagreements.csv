@@ -1,0 +1,4 @@
+street,house_number,layer,city_district,other_district,publisher,city_source_url,source_url,last_verified,approved
+MANNING DRIVE NW,15928,catholic_school_ward,catholic_school_ward:72,catholic_school_ward:73,Edmonton Catholic Schools,https://data.edmonton.ca/d/pwzf-sjj2,https://azimuth.epsb.ca/server/rest/services/Hosted/FC_ECSD_Wards_2025/FeatureServer/227,2026-12-05,2026-12-05
+34 STREET NW,17611,catholic_school_ward,catholic_school_ward:72,catholic_school_ward:73,Edmonton Catholic Schools,https://data.edmonton.ca/d/pwzf-sjj2,https://azimuth.epsb.ca/server/rest/services/Hosted/FC_ECSD_Wards_2025/FeatureServer/227,2026-12-05,2026-12-05
+CALGARY TRAIL NW,610,public_school_ward,public_school_ward:I,public_school_ward:H,Edmonton Public Schools,https://data.edmonton.ca/d/d7pj-rist,https://azimuth.epsb.ca/server/rest/services/Hosted/EPSB_Wards_2025/FeatureServer/264,2026-12-05,2026-12-05
