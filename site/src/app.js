@@ -68,7 +68,10 @@ const streetsReady = getJSON("data/addresses/streets.json").then((s) => (state.s
 // A few kB, so a neighbourhood can be found before the street list arrives.
 const hoodsReady = getJSON("data/neighbourhoods.json").then((h) => (state.hoods = h));
 // Addresses where a board's own map gives another ward than the City's (data/source_disagreements.csv).
-const disputedReady = getJSON("data/disagreements.json").then((d) => (state.disputed = new Map(d.map((e) => [`${e.address}|${e.layer}`, e]))));
+const disputedReady = getJSON("data/disagreements.json")
+  .then((d) => (state.disputed = new Map(d.map((e) => [`${e.address}|${e.layer}`, e]))))
+  // Without it the lookups still work; only the note and the board's ward are missing.
+  .catch((e) => console.warn("disagreements.json did not load:", e));
 
 function fail(err) {
   console.error(err);
@@ -216,7 +219,9 @@ function lookupAddress(label, recs, key) {
       if (disputed && !ids.includes(disputed.other_district)) ids.push(disputed.other_district);
       return { layer, ids, near, kind, disputed };
     });
-    state.sel = { kind: "address", label, ids: perLayer.flatMap((p) => p.ids) };
+    // A shared districts link carries the City's answer only: opened alone, a
+    // second trustee would have no note saying why.
+    state.sel = { kind: "address", label, ids: perLayer.flatMap((p) => p.ids.filter((id) => id !== p.disputed?.other_district)) };
     render(label, perLayer, [recs[0][1], recs[0][0]]);
   }).catch(fail);
 }

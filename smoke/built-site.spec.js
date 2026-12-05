@@ -61,6 +61,8 @@ test("an address where the board's map differs shows both trustees", async ({ pa
   await expect(results.getByRole("heading", { name: "610 Calgary Trail NW" })).toBeVisible();
   await expect(results.getByText("The City's map puts this address in EPSB Ward I; the map published by Edmonton Public Schools puts it in EPSB Ward H.").first()).toBeVisible();
   await expect(results.locator(".card")).toHaveCount(7); // 5 levels, the mayor, and the second trustee
+  expect(page.url()).toContain("public_school_ward:I");
+  expect(page.url(), "a districts link carries the City's answer only").not.toContain("public_school_ward:H");
   await page.goto("about:blank");
   await page.goto("./#a=610+Calgary+Trail+NW");
   await expect(results.locator(".card")).toHaveCount(7);

@@ -18,6 +18,7 @@ entries are written to site/public/data/disagreements.json.
 import argparse
 import collections
 import csv
+import datetime
 import hashlib
 import json
 import logging
@@ -176,12 +177,21 @@ def read_disagreements(path, streets, district_ids):
     stale, and the build stops for a person to re-check both layers."""
     with open(path, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    out, problems = [], []
+    out, problems, seen = [], [], set()
     for r in rows:
         where = f"{r.get('house_number')} {r.get('street')} ({r.get('layer')})"
         empty = [k for k in DISAGREEMENT_FIELDS if not (r.get(k) or "").strip()]
         if empty:
             problems.append(f"{where}: empty {', '.join(empty)}")
+            continue
+        if where in seen:
+            problems.append(f"{where}: listed twice")
+            continue
+        seen.add(where)
+        try:
+            datetime.date.fromisoformat(r["last_verified"]), datetime.date.fromisoformat(r["approved"])
+        except ValueError:
+            problems.append(f"{where}: last_verified and approved must be YYYY-MM-DD")
             continue
         if r["layer"] not in LAYERS:
             problems.append(f"{where}: unknown layer")
@@ -201,6 +211,17 @@ def read_disagreements(path, streets, district_ids):
     if problems:
         raise bb.BuildError(f"{path.name}: review each entry against both layers: " + "; ".join(problems))
     return sorted(out, key=lambda e: (e["address"], e["layer"]))
+
+
+def check_disagreement_age(entries, max_days, today):
+    """Only the City's side is re-checked by the build. An entry not compared with the
+    board's layer for longer than the boundary threshold stops the refresh, so a board
+    that redrew its line cannot leave the note up indefinitely."""
+    old = [f"{e['address']} ({e['layer']}, {e['last_verified']})" for e in entries
+           if (today - datetime.date.fromisoformat(e["last_verified"])).days > max_days]
+    if old:
+        raise bb.BuildError(f"source disagreements not re-checked against the other layer in {max_days} days: "
+                            + "; ".join(old) + ". Query both layers, then update last_verified or remove the row")
 
 
 def manifest(parcel_fetch, layer_fetches, rows, streets, split, dist, near, files):
@@ -255,6 +276,8 @@ def build(raw, out, disagreements=DISAGREEMENTS):
     check_full_resolution(layers, lon, lat, dist)
     check_published(streets, out / "boundaries")
     disputed = read_disagreements(disagreements, streets, {lid: set(layers[lid]) for lid in LAYERS})
+    stale = json.loads((REPO / "site" / "public" / "data" / "staleness.json").read_text(encoding="utf-8"))
+    check_disagreement_age(disputed, stale["boundaries_days"], datetime.date.today())
 
     files, index = {}, []
     for street in sorted(streets):

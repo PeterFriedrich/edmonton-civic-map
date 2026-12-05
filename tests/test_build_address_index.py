@@ -151,6 +151,7 @@ def test_a_disagreement_stops_the_build_once_the_city_district_changes(tmp_path)
     ({"house_number": "2"}, "not in the address index"),
     ({"other_district": "catholic_school_ward:72"}, "not another district"),
     ({"approved": ""}, "empty approved"),
+    ({"last_verified": "Dec 5"}, "YYYY-MM-DD"),
 ])
 def test_a_disagreement_entry_that_does_not_hold_stops_the_build(tmp_path, change, message):
     with pytest.raises(bb.BuildError, match=message):
@@ -163,3 +164,18 @@ def test_committed_disagreements_are_the_csv_checked_against_the_committed_index
     published = json.loads((ADDR.parent / "disagreements.json").read_text(encoding="utf-8"))
     assert published == ai.read_disagreements(ai.DISAGREEMENTS, index, ids)
     assert published, "the three addresses of TODO T-13 are listed"
+    seats = {r["seat_id"] for r in json.loads((ADDR.parent / "officeholders.json").read_text(encoding="utf-8"))}
+    assert {e["other_district"] for e in published} <= seats, "every board ward shown has a trustee"
+
+
+def test_a_disagreement_listed_twice_stops_the_build(tmp_path):
+    with pytest.raises(bb.BuildError, match="listed twice"):
+        _disagreements(tmp_path, [ROW, dict(ROW, other_district="catholic_school_ward:w")])
+
+
+def test_a_disagreement_not_rechecked_within_the_boundary_threshold_stops_the_build():
+    import datetime
+    e = [{"address": "1 A ST", "layer": "catholic_school_ward", "last_verified": "2026-06-01"}]
+    ai.check_disagreement_age(e, 180, datetime.date(2026, 11, 28))  # 180 days: still fine
+    with pytest.raises(bb.BuildError, match="not re-checked"):
+        ai.check_disagreement_age(e, 180, datetime.date(2026, 11, 29))
