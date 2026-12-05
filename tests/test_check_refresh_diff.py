@@ -88,3 +88,10 @@ def test_exit_code(repo):
     assert crd.main(["--root", str(repo)]) == 0
     _write(repo, f"{D}/boundaries/council_ward.geojson", '{"moved": 1}')
     assert crd.main(["--root", str(repo)]) == 6
+
+
+def test_a_disagreement_change_fails(repo):
+    """disagreements.json is built only from the hand-kept data/source_disagreements.csv,
+    so a refresh that changes it is held for a person (TODO T-13)."""
+    _write(repo, f"{D}/disagreements.json", [{"address": "1 MAIN STREET NW", "last_verified": "2026-10-23"}])
+    assert crd.problems(repo) == [f"{D}/disagreements.json: may not change in a passing refresh"]

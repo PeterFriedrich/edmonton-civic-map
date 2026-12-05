@@ -44,7 +44,7 @@ by header name, and any table with a `Status` column is part of the index.
 
 | ID | Assumption | Status | If wrong (rough size) | Evidence and test |
 |----|------------|--------|-----------------------|-------------------|
-| DA-1 | The City's school-ward layers (`d7pj-rist`, `pwzf-sjj2`) draw the lines each board's ward bylaw describes. | UNVERIFIED | A handful of addresses show the other ward's trustee; six are known, and most of each line has not been read against the text | `docs/FINDINGS_district_assignment.md` L1; `docs/DATA_ISSUES.md` 2026-11-13 |
+| DA-1 | The City's school-ward layers (`d7pj-rist`, `pwzf-sjj2`) draw the lines each board's ward bylaw describes. | UNVERIFIED | A handful of addresses show the other ward's trustee; six are known, and most of each line has not been read against the text. Where the board's own layer differs, the card shows both trustees (T-13) | `docs/FINDINGS_district_assignment.md` L1; `docs/DATA_ISSUES.md` 2026-11-13; `data/source_disagreements.csv` |
 | DA-2 | The returning officer used the City's school-ward layers for the 2025 vote. | UNVERIFIED | The same handful of addresses as DA-1 | `data/DATA.md`, "School wards" (an inference there) |
 | DA-3 | The outer edge of the council wards (`b4er-5rp2`) is the city limit. It decides "inside Edmonton" and clips the provincial and federal outlines. | UNVERIFIED | No address today; hundreds sit within the distance the edge last moved | `docs/DATA_ISSUES.md` 2026-10-21; `docs/FINDINGS_district_assignment.md` L1, L3 |
 | DA-4 | The Government of Alberta's "Current 2019" divisions are the map sitting MLAs represent until the next general election. | SUPPORTED | Every provincial card | `data/DATA.md`, "Provincial ridings"; `docs/FINDINGS_district_assignment.md` L1 |

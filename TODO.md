@@ -54,7 +54,6 @@ the lines that pass.
 ### Build
 
 - [ ] **T-12. `docs/ASSUMPTIONS.md` rows for the 2021 census population, when a published number first uses it** (`data/DATA.md` "Ward population"). Waiting: on 2026-12-04 nothing in `src/` or `site/` read `eg3i-f4bj`, and the index takes a row only once a published number rests on the premise (owner, S17). It fires with T-11 or with the lookup's ward-population line, whichever ships first. The premises to record then: the 4 renumbered neighbourhoods are joined by geometry, not number; all 860 Glenridding Ravine residents count in pihêsiwin; 34 neighbourhood edges moved since census day; a ward total is a sum of counts rounded to 5. Done when that build's PR adds a row for each premise its numbers rest on.
-- [ ] **T-13. Flag addresses where sources disagree, whatever their distance from a line** (audit 2026-11-13, L0). A short hand-kept list with a `source_url` per entry; the card says the two maps differ there and links both lookups. A data-contract change: propose the plan first.
 - [ ] **T-15. Repeatable City-versus-board school-ward comparison** through every address, and a sweep of the rest of both ward lines against the bylaw text (audit 2026-11-13, L4; run by hand twice so far). The boards' layers state no licence: compare, do not publish. A new module: propose the plan first.
 ### Waiting on the owner
 
@@ -71,6 +70,8 @@ the lines that pass.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-13. Flag addresses where sources disagree, whatever their distance from a line** — 2026-12-05 · `docs/TODO_archive.md`
 
 - [x] **T-18. A trigger for a past `recheck_dates` entry: yes or no** — DONE 2026-12-04: refresh.yml `recheck` job opens one issue per passed date; DA-7 VERIFIED for detection · `docs/TODO_archive.md`
 

@@ -346,6 +346,8 @@ All under `site/public/data/addresses/`, committed like the other published file
   addresses per district per layer, the near-edge counts, every split address
   (§9.3) written out, and one hash over all street files.
 
+- `../disagreements.json` (added 2026-12-05, T-13): addresses where a board's own ward layer gives another ward than the City's, from the hand-kept `data/source_disagreements.csv`. One object per address and layer: `address` (house number and street as the index spells them), `layer`, `city_district`, `other_district`, `publisher`, `city_source_url`, `source_url` (the other layer), `last_verified`. The build stops when an entry no longer matches the index. The street files do not change.
+
 **Measured size:** 288,534 records in 2,800 files, **2.33 MB gzipped in all**.
 The median street file is 0.4 kB and the largest is 8.7 kB (80 Avenue NW), so
 a lookup costs about the street list plus one file. **As built** (full
