@@ -4,7 +4,7 @@
 - **Model:** Opus 5.5 (`claude-opus-5-5`) for the whole session, no switch.
 - **Effort:** `$CLAUDE_EFFORT` reads `high` (checked at handoff).
 - **Date / session #:** 2026-12-05, S20.
-- **PRs:** #122 (merged), #123 (open), and this handoff's PR.
+- **PRs:** #122 and #123 (both merged), the handoff #124 (self-merged), and this addendum's PR.
 
 ## 1. Goal
 - **Project:** Edmonton Civic Map, a public lookup answering "who represents me, and who is responsible for what?" for any Edmonton address. Descriptive only.
@@ -25,8 +25,10 @@
 - **`template-a104a5f` deleted** at the owner's request (it pointed at 0907fb2; recoverable with `git branch template-a104a5f 0907fb2` while the reflog keeps it).
 - **`todo_archive.py` bug reported to `template`.** Reproduced: `done_marker()` falls back to the first bare date in the item's first 6 lines, so a date in the title wins. `template` reproduced it on its origin/master, found it also picks up "(opened <date>", and queued the fix (drop the fallback, use the archive run's date, labelled) as its next session's first item. Arrives through copier; nothing to do here.
 
+- **PR #123, merged** as 0a80185; 45a5e12 is on origin/master (checked). It moved the `template-a104a5f` owner-run line to `## Done` and its body to `docs/TODO_archive.md`, and regenerated `docs/BRIEF.md`.
+- **Explained the arc of S15–S20 to the owner** (addendum, after #124): almost all recent work is the 8 ranked fixes of the 2026-11-13 address → district audit (`docs/FINDINGS_district_assignment.md` "Fixes, ranked"). Fixes 2, 3, 4, 6 are done (#120/#122, #102, #116, #111); 1 is drafted (T-3); 5 (T-15), 7 (T-4) and 8 (T-5) are open. The owner chose **lookup correctness before the lenses**.
+
 ### ⚠️ In Progress
-- **PR #123, open, waits for the owner** (it regenerates `docs/BRIEF.md`, a synced file, so no self-merge). Branch `todo-branch-deleted`. Moves the `template-a104a5f` owner-run line to `## Done` and its body to `docs/TODO_archive.md`. pytest 340 passed.
 - **T-3 emails:** with the owner to send. When sent, change the `docs/DATA_ISSUES.md` 2026-11-13 row from "NOT SENT (to both boards and Edmonton Elections)" to the sent date.
 
 ### ❌ Blocking Issues
@@ -42,8 +44,13 @@
    docs/BRIEF.md
    data/DATA.md
    docs/SPEC_data_schema.md
-   (after merging #123, which changes `docs/BRIEF.md` again)
-2. **#123:** run `gh pr view 123 --json state`. Once merged, run `git merge-base --is-ancestor <merge or branch sha> origin/master`.
+2. **Write the audit brief for district → office holder** (the owner's choice; `docs/AUDIT_LEDGER.md` "Never audited" #2). Use the `project-audit` skill. Model it on `docs/AUDIT_district_assignment.md`: grounding order and questions, no findings. Write it to `docs/AUDIT_officeholders.md`, then open a PR for the owner's review. Scope from the ledger row:
+   - `src/build_officeholders.py` and `site/public/data/officeholders.json`
+   - the joins (MPs by constituency name, MLAs by number) and the approved `data/name_variants.csv` entries
+   - vacancies (2026-11-03) and the kept-MP path on a 403 (2026-11-03, plus #117's issue)
+   - whether `last_verified` means the fact was really re-read
+   - trustees read off board web pages (no export)
+   A later session runs the brief, writing `docs/FINDINGS_officeholders.md` and a ledger row. T-15 (repeatable school-ward comparison, a new module: plan first) is the other self-serve correctness item, ranked below.
 3. **When the owner says the T-3 emails went:** update the `DATA_ISSUES.md` row to the sent date. Record each answer in `data/DATA.md` "School wards". If a board objects to its ward id being shown, remove its rows from `data/source_disagreements.csv` and rebuild `disagreements.json` (DECISIONS 2026-12-05).
 4. **Monday 2026-12-07 scheduled refresh:**
    - `gh run list --workflow refresh.yml`, and check that a `bot/refresh-*` PR merged
@@ -53,7 +60,6 @@
 5. **Next drafts when asked:** the City email (7 NOT SENT rows in `docs/DATA_ISSUES.md` plus the community-league request, TODO "Owner runs" lines). The owner was offered this next.
 6. **2027-01-04:** the first real `recheck` issue (2026-12-31, the C469B ward report). Act on it per T-2.
 7. **About 2027-06-03:** T-13 entries reach 180 days. Re-query both board layers (S19 §3), then bump `last_verified` or remove rows.
-8. **Next audit:** district → office holder. It needs a brief first.
 
 ## 5. Restoration Procedure
 - `cd ~/edmonton-civic-map && git fetch && git checkout master && git pull`, then `gh issue list --state open`, `gh pr list` and `gh run list --status failure --limit 5`.
