@@ -20,14 +20,14 @@ top-down, fundamental decisions first.
 
 ## Queued — briefed, not yet run
 
-None.
+- **District → office holder** (inventory #2 below): brief `docs/AUDIT_officeholders.md`, written 2026-12-05. A run writes `docs/FINDINGS_officeholders.md` and a row above.
 
 ## Never audited (candidates, roughly ranked)
 
 Ranked by harm to the site's one answer, "who represents me?" (2026-11-13).
 
 1. ~~Address → district assignment.~~ Run 2026-11-13, row above. Re-run when a board or Edmonton Elections answers, when a school-ward or council layer is republished, or when a new provincial map is enacted.
-2. **District → office holder.** `src/build_officeholders.py` and `officeholders.json`: joins on constituency name (MPs) and number (MLAs), cross-check sources and approved `data/name_variants.csv` entries, vacancies (2026-11-03), the kept-MP path on a 403 (2026-11-03), and whether `last_verified` (the retrieval date) means what the card says.
+2. **District → office holder.** Briefed 2026-12-05 (`docs/AUDIT_officeholders.md`), not yet run. `src/build_officeholders.py` and `officeholders.json`: joins on constituency name (MPs) and number (MLAs), cross-check sources and approved `data/name_variants.csv` entries, vacancies (2026-11-03), the kept-MP path on a 403 (2026-11-03), and whether `last_verified` (the retrieval date) means what the card says.
 3. **What an unattended refresh can publish.** `data/diff_rules.json` severities, `scripts/check_refresh_diff.py`, "new addresses pass without review" (SPEC §9.6), and the two November carve-outs (vacancies, kept MP rows). List every path from a source change to the live site with no person in it.
 4. **"An address never leaves the browser."** Per-street fetches show the host which street was looked up (hashing was rejected 2026-10-13). Also: share links, console and error output, and the "no outside requests" rule (`check:dist`, smoke).
 5. **Source of record and currency.** Each `source_url` opens a page that shows the fact, the staleness thresholds (45 and 180 days) against how often each source really changes, licences and attribution (TODO "Exact attribution text").
