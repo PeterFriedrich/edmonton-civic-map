@@ -152,7 +152,9 @@ Source and cross-check per body:
 
 Election results are a cross-check only while nobody has left office. After a
 resignation or by-election they are expected to disagree, and that seat's
-cross-check falls back to none.
+cross-check falls back to none: the owner lists the new holder in
+`data/midterm_changes.csv` and the seat publishes `cross_check: null`
+(`docs/DECISIONS.md` 2026-12-10).
 
 ## 5. The diff check
 

@@ -5,7 +5,10 @@ Reads the office-holder sources that src.download put in data/raw/. Stops,
 writing nothing, when a district has no seat, a seat matches no district, two
 rows claim one seat, a parser finds the wrong number of rows, or a cross-check
 disagrees on a name that data/name_variants.csv does not list. A name pair in
-that file is one a person has approved (data/DATA.md, "Name variants").
+that file is one a person has approved (data/DATA.md, "Name variants"). A holder
+who took a seat after the 2025 election is checked against nothing, and only
+when a person has listed them in data/midterm_changes.csv (data/DATA.md,
+"Mid-term changes").
 
     python -m src.build_officeholders [--raw data/raw] [--out site/public/data]
 """
@@ -25,6 +28,8 @@ log = logging.getLogger("build_officeholders")
 
 REPO = Path(__file__).resolve().parents[1]
 VARIANTS = REPO / "data" / "name_variants.csv"
+MIDTERM = REPO / "data" / "midterm_changes.csv"
+ELECTION_2025 = dt.date(2025, 10, 20)  # the day coe_election_results_2025 records (data/DATA.md)
 EPSB_URL = "https://www.epsb.ca"
 ASSEMBLY_URL = "https://www.assembly.ab.ca"
 COMMONS_MEMBER_URL = "https://www.ourcommons.ca/Members/en/{}"
@@ -189,12 +194,37 @@ def load_variants(path=VARIANTS):
         return {(r["seat_id"], norm(r["name"]), norm(r["cross_check_name"])) for r in csv.DictReader(f)}
 
 
+def load_midterm(path=MIDTERM):
+    """{seat_id: row} for holders who took a seat after the 2025 election, each
+    approved by a person with the publisher's page that says so. The 2025
+    results can't confirm them, so their seat's cross-check is none (SPEC §4)."""
+    if not path.exists():
+        return {}
+    out = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            r = {k: (v or "").strip() for k, v in r.items()}
+            missing = [k for k in ("seat_id", "name", "changed", "source_url", "approved") if not r.get(k)]
+            if missing:
+                raise BuildError(f"{path.name}: {r.get('seat_id')!r} has no {', '.join(missing)}")
+            try:
+                changed, approved = dt.date.fromisoformat(r["changed"]), dt.date.fromisoformat(r["approved"])
+            except ValueError:
+                raise BuildError(f"{path.name}: {r['seat_id']}: changed and approved must be YYYY-MM-DD") from None
+            if not ELECTION_2025 < changed <= approved:
+                raise BuildError(f"{path.name}: {r['seat_id']}: needs {ELECTION_2025} < changed <= approved")
+            if r["seat_id"] in out:
+                raise BuildError(f"{path.name}: {r['seat_id']} is listed twice")
+            out[r["seat_id"]] = r
+    return out
+
+
 def same_person(seat_id, a, b, variants):
     a, b = norm(a), norm(b)
     return a == b or (seat_id, a, b) in variants
 
 
-def build(raw, layers, variants, published):
+def build(raw, layers, variants, published, midterm):
     districts = {l["id"]: l for l in layers}
     names = {}  # district_id -> boundary name
     for l in layers:
@@ -238,6 +268,27 @@ def build(raw, layers, variants, published):
             problems.append(f"{seat_id}: '{name}' ({rows_src}) against '{other}' ({other_meta['id']})")
         return {"source_id": other_meta["id"], "agrees": agrees}
 
+    used = set()
+
+    def results_check(seat_id, name, won):
+        """check() against the 2025 results, or none for a holder listed in
+        data/midterm_changes.csv; a listed seat whose holder isn't the listed
+        name is a problem, so an entry can't outlive the change it records."""
+        m = midterm.get(seat_id)
+        if m is None:
+            return check(seat_id, name, given_surname(won) if won else None, results_meta) if name else None
+        used.add(seat_id)
+        if name is None or norm(name) != norm(m["name"]):
+            problems.append(f"{seat_id}: midterm_changes.csv lists {m['name']!r}, {rows_src} names {name!r}")
+        elif won and same_person(seat_id, name, given_surname(won), variants):
+            problems.append(f"{seat_id}: midterm_changes.csv lists {name!r}, whom the 2025 results name; the entry should come out")
+        return None
+
+    # A variant pair approves a holder as the 2025 winner; a listed change says
+    # they aren't, so a seat can't have both (docs/FINDINGS_officeholders.md E5b).
+    for s in sorted({v[0] for v in variants} & midterm.keys()):
+        problems.append(f"{s}: in both name_variants.csv and midterm_changes.csv")
+
     # Council: mayor from contacts, councillors from the ward layer.
     rows_src = contacts_meta["id"]
     mayor = contact_by_area.get("city wide")
@@ -246,7 +297,7 @@ def build(raw, layers, variants, published):
     mayor_name = f"{mayor['first_name']} {mayor['last_name']}"
     won = winners.get(("Mayor", "City-Wide"))
     row("edmonton_council:mayor", "edmonton_council", "Mayor", None, mayor_name, mayor["url"], contacts_meta,
-        check("edmonton_council:mayor", mayor_name, given_surname(won) if won else None, results_meta))
+        results_check("edmonton_council:mayor", mayor_name, won))
 
     rows_src = wards_meta["id"]
     ward_layer = {norm(f["properties"]["name_1"]): f["properties"]["councillor"]
@@ -269,7 +320,7 @@ def build(raw, layers, variants, published):
         name, url = epsb.get(w, (None, None))
         won = winners.get(("Edmonton School Division", f"Ward {w}"))
         row(did, "edmonton_public_schools", "Trustee", did, name, url, epsb_meta,
-            check(did, name, given_surname(won) if won else None, results_meta) if name else None)
+            results_check(did, name, won))
 
     rows_src = ecsd_meta["id"]
     ecsd = parse_ecsd(ecsd_body.decode("utf-8"))
@@ -279,7 +330,7 @@ def build(raw, layers, variants, published):
         name, url = ecsd.get(w, (None, None))
         won = winners.get(("Edmonton Catholic Separate School Division", f"Ward {w}"))
         row(did, "edmonton_catholic_schools", "Trustee", did, name, url, ecsd_meta,
-            check(did, name, given_surname(won) if won else None, results_meta) if name else None)
+            results_check(did, name, won))
 
     # MLAs: contacts.csv joined on division number; the members page gives the
     # member's own page and a second listing to check the surname against.
@@ -337,6 +388,8 @@ def build(raw, layers, variants, published):
     if dupes:
         problems.append(f"districts with more than one seat: {dupes}")
     problems += vacancy_problems(rows, (epsb_meta, ecsd_meta, mla_meta, mp_meta))
+    problems += [f"{s}: in midterm_changes.csv but not a seat checked against the 2025 results"
+                 for s in sorted(midterm.keys() - used)]
     for r in rows:
         if r["vacant"]:
             log.warning("%s: no holder found, published as vacant", r["seat_id"])
@@ -369,7 +422,7 @@ def main(argv=None):
     for l in layers:
         l["_path"] = args.out / l["file"]
     try:
-        rows = build(args.raw, layers, load_variants(), args.published)
+        rows = build(args.raw, layers, load_variants(), args.published, load_midterm())
     except BuildError as e:
         log.error("FAILED: %s", e)
         return 1
