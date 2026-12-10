@@ -53,7 +53,7 @@ the count. Then
 `python -m src.build_officeholders` writes `site/public/data/officeholders.json`:
 71 seats (mayor, 12 councillors, 9 + 7 trustees, 29 MLAs, 13 MPs), one per
 district in the boundary files. All 71 `contact_url` pages were fetched on
-2026-10-16 and each showed the holder's surname; a vacant seat has none.
+2026-10-16 and each showed the holder's surname; a vacant seat has none. Fetched again 2026-12-10 (office-holder audit): all 69 answered 200 and named the published holder. Nothing in the refresh reads them (`TODO.md` T-20).
 
 **Name variants** (`data/name_variants.csv`): name pairs a person has approved
 as the same holder, per seat. The build stops on any other cross-check
@@ -137,6 +137,7 @@ Use Python with `certifi`'s bundle. Do not disable verification.
 - **Rows / columns:** 12; `name_1` (ward name), `name_2` (name + " Ward"), `effective_start_date`, `effective_end_date`, `councillor`, `councillor2`, `geometry_multipolygon`
 - **CRS:** CRS84 (lon/lat). 14,892 vertices, 600 kB as GeoJSON. One polygon per ward.
 - **Currency, verified:** all 12 `councillor` values match the winners in the 2025 official results (`fv5x-8efu`) and the contacts table (`e9qt-cc3j`). The boundaries are the 2021 redraw: `effective_start_date` is 2021-10-18 on every row.
+- **`rowsUpdatedAt` moves without an edit:** it read 2026-10-19 on 2026-10-21 and 2026-12-07 on 2026-12-10, with byte-identical downloads (sha256 `621dd15a363e…`). It is not evidence that the `councillor` column was reviewed (`docs/FINDINGS_officeholders.md` L1).
 - **No boundary change since 2021, verified from the data:** the companion history layer `nydb-6rce` (42 rows) holds 2007, 2013, 2017 and 2021 boundary sets and **no row with `effdt_type = 'Future'`**. That layer is where an adopted change would first appear, so the refresh should watch it.
 - **Not verified:** whether the Returning Officer's post-election ward report required by Policy C469A has gone to Council, and what it proposes. The City's ward-boundary-review page returned 404 on 2026-10-10.
 - **Quirks:**
@@ -247,7 +248,7 @@ Use Python with `certifi`'s bundle. Do not disable verification.
 - **Publisher / URL:** https://www.ourcommons.ca/Members/en/search?province=AB → CSV at `/Members/en/search/csv?province=AB`, XML at `/Members/en/search/xml?province=AB`
 - **Retrieved:** 2026-10-10
 - **Rows / columns:** 37 Alberta members; `Person ID`, `Honorific Title`, `First Name`, `Last Name`, `Constituency`, `Province / Territory`, `Political Affiliation`, `Start Date`, `End Date`
-- **Quirks:** joins to the boundary file on constituency **name**, not code. `Start Date` contains a narrow no-break space (U+202F) before "a.m.". All 9 Edmonton seats are filled. ourcommons.ca answers some GitHub runner addresses with HTTP 403 (3 of 5 refresh runs from 2026-10-16; 200 from this server each time). On a 403, `src/download.py` tries twice more, a minute apart, then writes `data/raw/ca_mps.blocked`, and the build keeps the published MP rows with their old `last_verified`; once those are past `staleness.json`'s `officeholders_days` the build stops. A 403 on the landing page alone keeps the freshly checked CSV. Any other failure still stops the run. Since 2026-12-05 a blocked run opens, or comments on, the issue "ourcommons.ca refused the MP download" with the date the build will stop; a later run whose download succeeds closes it. `contact_url` is `https://www.ourcommons.ca/Members/en/<Person ID>` (200 on 2026-10-16). No second source: `cross_check` is null.
+- **Quirks:** joins to the boundary file on constituency **name**, not code. `Start Date` contains a narrow no-break space (U+202F) before "a.m.". All 9 Edmonton seats are filled. ourcommons.ca answers some GitHub runner addresses with HTTP 403 (3 of 5 refresh runs from 2026-10-16; 200 from this server each time). On a 403, `src/download.py` tries twice more, a minute apart, then writes `data/raw/ca_mps.blocked`, and the build keeps the published MP rows with their old `last_verified`; once those are past `staleness.json`'s `officeholders_days` the build stops. A 403 on the landing page alone keeps the freshly checked CSV. Any other failure still stops the run. Since 2026-12-05 a blocked run opens, or comments on, the issue "ourcommons.ca refused the MP download" with the date the build will stop; a later run whose download succeeds closes it. `contact_url` is `https://www.ourcommons.ca/Members/en/<Person ID>` (200 on 2026-10-16). No second source: `cross_check` is null. **`End Date` is empty on every row** (2026-12-10): the export lists sitting members only, so the build's `End Date` filter removes nothing and the fixed count of 37 is what catches a departure. One `Start Date` is 2025-08-18, a by-election, so the export does carry by-election winners.
 
 ### Addresses — `ut27-nrpn`
 - **Publisher / URL:** City of Edmonton, https://data.edmonton.ca/d/ut27-nrpn
