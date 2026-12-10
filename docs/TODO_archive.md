@@ -8,6 +8,8 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-21. A route for the first mid-term change through the cross-check** — DONE 2026-12-10: `data/midterm_changes.csv`, DECISIONS 2026-12-10 (fix 2, L3). Today a new mayor or a filled EPSB Ward F stops the build, and the only way through is a `data/name_variants.csv` entry that would publish a false `agrees: true` against the 2025 results. SPEC §4 says that seat's cross-check falls back to none: add an owner-approved list (seat, date, publisher's page) that does that, and a test that bars such a seat from a variant against the results. Due before Ward F is filled. Changes a data rule: propose the plan first.
+
 - [x] **T-13. Flag addresses where sources disagree, whatever their distance from a line** (audit 2026-11-13, L0). A short hand-kept list with a `source_url` per entry; the card says the two maps differ there and links both lookups. A data-contract change: propose the plan first. **Closed 2026-12-05:** `data/source_disagreements.csv` → `site/public/data/disagreements.json`; the card shows both trustees (DECISIONS 2026-12-05).
 
 - [x] **T-18. A trigger for a past `recheck_dates` entry: yes or no** — DONE 2026-12-04: owner chose option 2; refresh.yml's `recheck` job opens one issue per passed date (`scripts/recheck_due.py`), DA-7 VERIFIED for detection · (audit 2026-11-13, L4; `docs/ASSUMPTIONS.md` DA-7). Nothing compares those dates with today, and 2026-11-02 passed unnoticed. Options: a test that fails, or a refresh step that opens an issue. A CI change, so it waits for the owner.

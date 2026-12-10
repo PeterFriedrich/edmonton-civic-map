@@ -114,6 +114,10 @@ def test_committed_officeholders_cover_every_district_once():
         assert r["vacant"] == (r["name"] is None), r["seat_id"]
         assert r["vacant"] or r["contact_url"], r["seat_id"]
         assert r["cross_check"] is None or r["cross_check"]["agrees"], r["seat_id"]
+        # The results check the mayor and trustees; only a listed mid-term change skips it.
+        if not r["vacant"] and (r["seat_id"] == "edmonton_council:mayor" or r["body"].endswith("_schools")):
+            listed = r["seat_id"] in bo.load_midterm()
+            assert r["cross_check"] == (None if listed else {"source_id": "coe_election_results_2025", "agrees": True}), r["seat_id"]
         # Affiliation only on MLA and MP rows (docs/SPEC_data_schema.md §7 point 1)
         if r["body"] not in ("legislative_assembly_of_alberta", "house_of_commons"):
             assert r["affiliation"] is None, r["seat_id"]
@@ -185,3 +189,114 @@ def test_the_blocked_marker_wins_over_an_older_raw_copy(tmp_path):
 def test_kept_mp_rows_need_at_least_one_row(tmp_path):
     with pytest.raises(bo.BuildError, match="no MP rows"):
         bo._published_mp_rows(_published(tmp_path, []), {})
+
+
+# --- a whole build on a small synthetic raw folder: one seat per body ------------
+
+def _raw(tmp_path, mayor="Alex Mayor", epsb="Fran Trustee"):
+    """Raw sources and one boundary file for five seats plus the mayor. The 2025
+    results name Alex Mayor, Fran Trustee and Cam Catholic; `mayor` and `epsb`
+    are who the sources of record name now."""
+    raw = tmp_path / "raw"
+    contacts = "electoral_area,first_name,last_name,url\n" + f"City-Wide,{mayor.replace(' ', ',', 1)},https://x/mayor\n"
+    contacts += "Ward Papastew,Pat,Ward,https://x/papastew\n" + "".join(f"Ward X{i},A,B,https://x/{i}\n" for i in range(11))
+    bodies = {
+        "coe_wards": json.dumps({"features": [{"properties": {"name_1": "Papastew", "councillor": "Pat Ward"}}]}),
+        "coe_council_contacts": contacts,
+        "coe_election_results_2025": ("contest,wardname,candidatename,votes,acclaimed\n"
+                                      'Mayor,City-Wide,"MAYOR, Alex",100,No\n'
+                                      'Edmonton School Division,Ward F,"TRUSTEE, Fran",50,No\n'
+                                      'Edmonton Catholic Separate School Division,Ward 76,"CATHOLIC, Cam",40,No\n'),
+        "epsb_trustees": f'<a href="/ourdistrict/board/trustees/ward-f/">Ward F - Trustee {epsb}</a>',
+        "ecsd_trustees": '<h3>Cam Catholic</h3><p>WARD 76</p><a href="https://www.ecsd.net/ward-76">',
+        "ab_mlas": MLA_CSV.decode(),
+        "ab_mla_list": ASSEMBLY,
+        "ca_mps": "Person ID,First Name,Last Name,Constituency,Political Affiliation,End Date\n1,Morgan,Member,Edmonton Centre,Party,\n",
+    }
+    for sid, body in bodies.items():
+        (raw / sid).mkdir(parents=True)
+        (raw / sid / "body").write_text(body, encoding="utf-8")
+        meta = {"id": sid, "file": "body", "landing_url": f"https://x/{sid}", "retrieved_at": "2026-12-10T00:00:00+00:00",
+                "expected_row_count": 1, "vacancies": []}
+        (raw / sid / "fetch.json").write_text(json.dumps(meta), encoding="utf-8")
+    seats = {"council_ward:papastew": "Papastew", "public_school_ward:F": "EPSB Ward F", "catholic_school_ward:76": "Ward 76",
+             "provincial_riding:46": "Edmonton-Whitemud", "federal_riding:48015": "Edmonton Centre"}
+    layer = tmp_path / "districts.geojson"
+    layer.write_text(json.dumps({"features": [{"properties": {"district_id": k, "name": v}} for k, v in seats.items()]}))
+    return raw, [{"id": "all", "_path": layer}]
+
+
+def _midterm(seat_id, name):
+    return {seat_id: {"seat_id": seat_id, "name": name, "changed": "2027-02-01",
+                      "source_url": "https://x/by-election", "approved": "2027-02-02"}}
+
+
+def _build(tmp_path, variants=frozenset(), midterm=None, **holders):
+    raw, layers = _raw(tmp_path, **holders)
+    return {r["seat_id"]: r for r in bo.build(raw, layers, set(variants), tmp_path, midterm or {})}
+
+
+@pytest.mark.parametrize("seat_id, holders", [
+    ("public_school_ward:F", {"epsb": "New Person"}),
+    ("edmonton_council:mayor", {"mayor": "New Person"}),
+])
+def test_a_listed_midterm_change_publishes_no_cross_check(tmp_path, seat_id, holders):
+    rows = _build(tmp_path, midterm=_midterm(seat_id, "New Person"), **holders)
+    assert rows[seat_id]["name"] == "New Person" and rows[seat_id]["cross_check"] is None
+    results = {"source_id": "coe_election_results_2025", "agrees": True}
+    assert [s for s in ("public_school_ward:F", "edmonton_council:mayor", "catholic_school_ward:76")
+            if rows[s]["cross_check"] != results] == [seat_id]
+
+
+@pytest.mark.parametrize("holders, seat_id", [({"epsb": "New Person"}, "public_school_ward:F"),
+                                              ({"mayor": "New Person"}, "edmonton_council:mayor")])
+def test_an_unlisted_midterm_change_stops_the_build(tmp_path, holders, seat_id):
+    # docs/FINDINGS_officeholders.md E4/E5
+    with pytest.raises(bo.BuildError, match=f"{seat_id}: 'New Person'"):
+        _build(tmp_path, **holders)
+
+
+def test_a_name_variant_for_a_listed_seat_stops_the_build(tmp_path):
+    # docs/FINDINGS_officeholders.md E5b: a variant would publish agrees: true
+    # against results that name someone else.
+    variants = {("public_school_ward:F", bo.norm("New Person"), bo.norm("Fran Trustee"))}
+    with pytest.raises(bo.BuildError, match="public_school_ward:F: in both name_variants.csv and midterm_changes.csv"):
+        _build(tmp_path, variants, _midterm("public_school_ward:F", "New Person"), epsb="New Person")
+
+
+@pytest.mark.parametrize("holders", [{}, {"epsb": "Third Person"}])
+def test_a_listed_change_whose_holder_is_not_the_listed_name_stops_the_build(tmp_path, holders):
+    # listed before the source changed, or the seat changed again since
+    with pytest.raises(bo.BuildError, match="public_school_ward:F: midterm_changes.csv lists 'New Person'"):
+        _build(tmp_path, midterm=_midterm("public_school_ward:F", "New Person"), **holders)
+
+
+def test_a_listed_holder_the_results_already_name_stops_the_build(tmp_path):
+    # an entry for the 2025 winner turns off a check that would pass
+    with pytest.raises(bo.BuildError, match="public_school_ward:F: .*the entry should come out"):
+        _build(tmp_path, midterm=_midterm("public_school_ward:F", "Fran Trustee"))
+
+
+@pytest.mark.parametrize("seat_id", ["council_ward:papastew", "provincial_riding:46", "public_school_ward:Z"])
+def test_a_listed_seat_not_checked_against_the_results_stops_the_build(tmp_path, seat_id):
+    with pytest.raises(bo.BuildError, match=f"{seat_id}: in midterm_changes.csv but not a seat checked"):
+        _build(tmp_path, midterm=_midterm(seat_id, "Pat Ward"))
+
+
+@pytest.mark.parametrize("text, problem", [
+    ("public_school_ward:F,New Person,2027-02-01,,2027-02-02,\n", "has no source_url"),
+    ("public_school_ward:F,New Person,2027-02-01,https://x,2027-02-02,\n" * 2, "listed twice"),
+    ("public_school_ward:F,New Person,2027-02-01,https://x,2027-02-02,\npublic_school_ward:F ,New Person,2027-02-01,https://x,2027-02-02,\n", "listed twice"),
+    ("public_school_ward:F,New Person,soon,https://x,2027-02-02,\n", "YYYY-MM-DD"),
+    ("public_school_ward:F,New Person,2025-10-01,https://x,2027-02-02,\n", "changed <= approved"),
+    ("public_school_ward:F,New Person,2027-02-03,https://x,2027-02-02,\n", "changed <= approved"),
+])
+def test_every_midterm_change_is_complete_and_listed_once(tmp_path, text, problem):
+    path = tmp_path / "midterm_changes.csv"
+    path.write_text("seat_id,name,changed,source_url,approved,note\n" + text, encoding="utf-8")
+    with pytest.raises(bo.BuildError, match=problem):
+        bo.load_midterm(path)
+
+
+def test_committed_midterm_changes_load():
+    bo.load_midterm()

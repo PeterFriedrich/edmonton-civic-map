@@ -93,7 +93,7 @@ Three different things live here, licensed differently:
 |---|---|
 | Code: `src/`, `scripts/`, `tools/`, the site's HTML, CSS and JS, tests, CI | [MIT](LICENSE) |
 | Prose: `docs/`, `CONTRIBUTING.md`, `TODO.md`, `data/DATA.md`, `session-summary/`, `prototype/README.md`, this README | [CC BY 4.0](LICENSE-docs) |
-| Data: `site/public/data/`, `data/name_variants.csv` | Not mine to license: each file stays under its publisher's terms |
+| Data: `site/public/data/`, `data/name_variants.csv`, `data/midterm_changes.csv` | Not mine to license: each file stays under its publisher's terms |
 
 The data comes from the City of Edmonton (Open Government Licence – City of
 Edmonton), the Government of Alberta (Open Government Licence – Alberta) and

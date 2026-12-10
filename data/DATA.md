@@ -63,6 +63,16 @@ mismatch. Approved by the owner, 2026-10-16:
   The earlier note that the rosters "match the 2025 official results in all 16
   seats" compared surnames by eye; the build compares full names.
 
+**Mid-term changes** (`data/midterm_changes.csv`): holders who took a seat after
+the 2025 election, one row per seat, each approved by the owner with the
+publisher's page and the date of the change. Only the mayor and trustee seats
+take an entry: their cross-check is the 2025 results, which can't name a new
+holder, so a listed seat publishes `cross_check: null`. The build stops when a
+listed holder isn't the one the source names, when a seat is listed that the
+results don't check, or when a seat is also in `name_variants.csv`. Empty as of
+2026-12-10. EPSB Ward F is the first expected entry: when it is filled, its
+`vacancies` entry in `src/download.py` comes out in the same change.
+
 **Boundary build, 2026-10-15:** `python -m src.build_boundaries` turns the five
 layers into `site/public/data/boundaries/<layer>.geojson` and `site/public/data/layers.json`.
 No City boundary file is sourced, so the city outline is the union of the 12

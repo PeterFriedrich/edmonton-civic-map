@@ -60,7 +60,7 @@ def test_readme_licence_table_matches_the_prose_licence(prose_paths):
 
 def test_licence_declares_the_data_directories(licence_text):
     """Guard the guard: an unparsed carve-out list would pass the check below."""
-    assert {"site/public/data/", "data/name_variants.csv"} <= set(CARVE_OUT_PATH.findall(licence_text))
+    assert {"site/public/data/", "data/name_variants.csv", "data/midterm_changes.csv"} <= set(CARVE_OUT_PATH.findall(licence_text))
 
 
 def test_no_data_file_outside_the_carve_out(licence_text):
