@@ -4,7 +4,9 @@
 
 Writes OUT_DIR/rooflines.ndjson (as published) and OUT_DIR/heights.ndjson (one
 `h` attribute, metres, and the zoom each building first appears at), the input
-to the tippecanoe build in README.md. Exits non-zero if the row count is short
+to the tippecanoe build in README.md. The largest buildings also get a z8-z9
+stand-in: their smallest enclosing rotated rectangle (README.md "Buildings at z8
+and z9"). Exits non-zero if the row count is short
 or any row lacks a height or an outline.
 """
 import collections
@@ -22,6 +24,9 @@ PAGE = 50000
 # Smallest footprint (m2) drawn at each zoom below 13, so the zoomed-out tiles
 # stay as light as the z12 ones the phone test passed. Everything shows from z13.
 MIN_AREA = ((10, 400), (11, 150), (12, 50))
+# Below z10 a box stands in for each building this large. Each zoom out doubles
+# the metres per pixel, so the cut-off is 4x z10's to keep the same width on screen.
+FAR_MIN_AREA = ((8, 6400), (9, 1600))
 
 
 def get(url):
@@ -57,6 +62,7 @@ def download(path):
 def check(src, dst):
     problems = collections.Counter()
     geoms, heights = [], []
+    far_boxes = collections.Counter()
     with open(src) as f, open(dst, "w") as out:
         for line in f:
             ft = json.loads(line)
@@ -76,6 +82,13 @@ def check(src, dst):
             out.write(json.dumps({"type": "Feature", "tippecanoe": {"minzoom": minzoom},
                                   "properties": {"h": round(h, 1)}, "geometry": g},
                                  separators=(",", ":")) + "\n")
+            far = next((z for z, a in FAR_MIN_AREA if area >= a), None)
+            if far is not None:
+                box = shapely.oriented_envelope(geoms[-1])
+                out.write(json.dumps({"type": "Feature", "tippecanoe": {"minzoom": far, "maxzoom": 9},
+                                      "properties": {"h": round(h, 1)}, "geometry": shapely.geometry.mapping(box)},
+                                     separators=(",", ":")) + "\n")
+                far_boxes[far] += 1
     G, h = np.array(geoms), np.array(heights)
     report = {
         "rows": len(G),
@@ -87,6 +100,8 @@ def check(src, dst):
         "height_median": float(np.median(h)),
         "height_max": float(h.max()),
         "over_20m": int((h > 20).sum()),
+        "far_boxes_from_z8": far_boxes[8],
+        "far_boxes_from_z9": far_boxes[9],
     }
     print(json.dumps(report, indent=2))
     if problems:

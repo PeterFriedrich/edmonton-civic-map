@@ -211,35 +211,38 @@ footprints above a size (`MIN_AREA` in `prototype/rooflines.py`):
   which fits sheds and garages. That reading comes from size and height; the
   data has no building type.
 
-# Buildings at z8 and z9 (2026-12-11, trial)
+# Buildings at z8 and z9 (2026-12-11)
 
 The main map opens fitted to the city, at about z8.9 on a 390 px phone and
-z9.5 on a 1280 px desktop, below the z10 where `buildings.pmtiles` starts, so
-the opening view has no buildings. Trial: the largest buildings for z8 and z9,
-in two small files the test page (`site/buildings-test.html`) can switch
-between. The main map doesn't load them.
+z9.5 on a 1280 px desktop. `buildings.pmtiles` started at z10, so the opening
+view had no buildings. Now the largest buildings show at z8 and z9 as boxes,
+in the same file.
 
-- Source: the same `rooflines.ndjson` as the main file (sha256 matches its
-  manifest), re-downloaded 2026-12-11.
 - Cut-offs keep the smallest building drawn at about the same width on screen
   as z10's 400 m², since each zoom out doubles the metres per pixel:
-  z9 ≥ 1,600 m², z8 ≥ 6,400 m². That's 3,555 buildings from z9 plus 619 from z8,
-  4,174 in all (about 100 m per screen pixel at z9, so most are a pixel or two).
+  z9 ≥ 1,600 m², z8 ≥ 6,400 m² (`FAR_MIN_AREA` in `prototype/rooflines.py`).
+  That's 619 buildings from z8 and 3,555 more at z9, 4,174 in all. At z9 one
+  screen pixel is about 100 m, so most are a pixel or two.
+- Each is drawn as its smallest enclosing rotated rectangle
+  (`shapely.oriented_envelope`), as a feature with `maxzoom: 9`, so from z10
+  the real footprints take over. The build starts at `-Z8`.
+- Trial first, on the test page, as two separate files:
 
-| File | Geometry | Size |
-|---|---|---|
-| `buildings-far-footprints.pmtiles` | outlines as published | 68 kB |
-| `buildings-far-boxes.pmtiles` | smallest enclosing rotated rectangle | 47 kB |
+  | Geometry | Size |
+  |---|---|
+  | outlines as published | 68 kB |
+  | boxes | 47 kB |
 
-- Headless screenshots at the whole-city view (390 px, flat): no buildings
-  today; with either file, the industrial, commercial and downtown areas show
-  as a pattern of dots and small blocks. Outlines and boxes can't be told apart
-  at this scale. Not measured: frame rate on a phone.
-- Re-run: `python prototype/far_buildings.py work 6400 1600`, then
-  `tippecanoe -P -f -o buildings-far-boxes.pmtiles -l buildings -n buildings -Z8 -z9 --no-feature-limit --no-tile-size-limit work/far-boxes.ndjson`
-  (and the same for `far-footprints`).
-- If taken: fold the boxes into `buildings.pmtiles` as features with
-  `maxzoom: 9` and start the build at z8, rather than ship a second file.
+  The owner compared them on the phone and couldn't tell them apart zoomed
+  out, so boxes were taken for size (2026-12-11).
+- In the main file: z8 is 2 tiles, 6.4 kB, and z9 is 1 tile, 39.2 kB. The
+  file grows from 28.02 to 28.06 MB. The z10 to z15 tiles are byte-identical
+  to the 2026-10-14 build's.
+- Guard: `tests/test_site_build.py` fails if the file's min zoom is above
+  the map's `minZoom`.
+- Not measured: frame rate on a phone at the opening view.
+- Not solved: the suburbs. Houses are under the cut-offs until z13, so
+  zoomed out they are blank. T-25 trials block masses for them.
 
 # Terrain on a real phone (2026-10-14)
 
