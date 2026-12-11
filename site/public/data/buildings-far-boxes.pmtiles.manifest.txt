@@ -1,0 +1,19 @@
+# Manifest for buildings-far-boxes.pmtiles. TRIAL for the test page only (prototype/README.md,
+# "Buildings at z8 and z9"); the main map does not load it.
+file: buildings-far-boxes.pmtiles
+source: City of Edmonton - Rooflines (as of 2019), jpxi-a9a5
+source_url: https://data.edmonton.ca/d/jpxi-a9a5
+retrieved: 2026-12-11
+last_verified: 2026-12-11
+licence: Open Government Licence - City of Edmonton (the dataset's licence field reads "See Terms of Use")
+source_sha256: 258d687f407be88b5f95ceed117c727002db33b6b9c14827abe6041e3ae024e9 (rooflines.ndjson, the same file as buildings.pmtiles)
+geometry: each outline's smallest enclosing rotated rectangle (shapely.oriented_envelope)
+features: 4174 (619 from z8 at >= 6400 m2, 3555 more at z9 at >= 1600 m2)
+layer: buildings
+attributes: h (building height in metres, one decimal)
+tool: tippecanoe v2.72.0 (PyPI wheel)
+command: python prototype/far_buildings.py work 6400 1600 && tippecanoe -P -f -o buildings-far-boxes.pmtiles -l buildings -n buildings -Z8 -z9 --no-feature-limit --no-tile-size-limit far-boxes.ndjson
+tiles_sha256: 9b3a77d4b91836546d330a6c32683aa30b35342f1e82e4881ae8698d526c5dec
+z8: 2 tiles, 6388 bytes
+z9: 1 tiles, 39295 bytes
+total: 3 tiles, 45683 bytes of tiles

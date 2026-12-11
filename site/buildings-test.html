@@ -34,7 +34,7 @@
 <div id="panel">
   <h1>Building tiles: test page</h1>
   <button id="toggle" aria-expanded="true">Hide</button>
-  <p>A load and frame-rate test for the Edmonton Civic Map, not the map itself. 384,228 buildings from one 28.0 MB tile file (smaller ones appear as you zoom in), and the ground from a 2.69 MB elevation file; nothing else is loaded.</p>
+  <p>A load and frame-rate test for the Edmonton Civic Map, not the map itself. 384,228 buildings from one 28.0 MB tile file from zoom 10 (smaller ones appear as you zoom in). Trial: below zoom 10, the 4,174 largest (from 1,600 m², from 6,400 m² at zoom 8) as outlines (68 kB) or as boxes (47 kB), and the ground from a 2.69 MB elevation file; nothing else is loaded.</p>
   <div class="row" role="group" aria-label="View">
     <button id="flat" aria-pressed="true">Flat</button>
     <button id="tilted" aria-pressed="false">Tilted</button>
@@ -48,6 +48,12 @@
     <button id="t-shade" aria-pressed="false">Shading</button>
     <button id="t-3d" aria-pressed="false">3D ground</button>
   </div>
+  <div class="row" role="group" aria-label="Zoomed out, below zoom 10">
+    <button id="far-none" aria-pressed="true">None below z10</button>
+    <button id="far-foot" aria-pressed="false">Largest, outlines</button>
+    <button id="far-box" aria-pressed="false">Largest, boxes</button>
+  </div>
+  <div class="row"><button id="city">Whole city (the main map's opening view)</button></div>
   <div class="row"><button id="bench">Measure frame rate (10 s fly-over)</button></div>
   <dl>
     <dt>First full draw</dt><dd id="loaded">…</dd>
