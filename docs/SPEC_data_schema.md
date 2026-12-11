@@ -55,7 +55,9 @@ what the build and the UI read. One entry per fetched resource.
   stops the refresh. For an office-holder source it is the seats, less one per
   confirmed vacancy listed with its source (`data/DATA.md`); the recorded
   `expected_row_count` is that lowered number, and a page source's `fetch.json`
-  also records the `vacancies` list.
+  also records the `vacancies` list. The ward layer `coe_wards` also has a
+  `vacancies` list, for council seats, recorded the same way; its count is
+  ward polygons, so a vacancy doesn't lower it.
 
 ## 3. `layers.json` and the boundary files
 

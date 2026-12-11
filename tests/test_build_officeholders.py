@@ -300,3 +300,56 @@ def test_every_midterm_change_is_complete_and_listed_once(tmp_path, text, proble
 
 def test_committed_midterm_changes_load():
     bo.load_midterm()
+
+
+def _build_with(tmp_path, sid, old, new):
+    raw, layers = _raw(tmp_path)
+    body = raw / sid / "body"
+    assert old in body.read_text(encoding="utf-8")
+    body.write_text(body.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+    return {r["seat_id"]: r for r in bo.build(raw, layers, set(), tmp_path, {})}
+
+
+# docs/FINDINGS_officeholders.md E6: the surname matched as a substring of the
+# whole listed name, so a new member whose surname contains the old one passed.
+@pytest.mark.parametrize("listed", ["Pancholison, Mr. Different", "Smith, Ms. Pancholi"])
+def test_the_mla_cross_check_needs_the_whole_listed_surname(tmp_path, listed):
+    with pytest.raises(bo.BuildError, match="provincial_riding:46: 'Rakhi Pancholi'"):
+        _build_with(tmp_path, "ab_mla_list", "Pancholi, Ms. Rakhi", listed)
+
+
+def test_the_mla_cross_check_ignores_post_nominals_after_the_surname(tmp_path):
+    # contacts.csv gives two surnames as "Amery, KC" (2026-11-03)
+    rows = _build_with(tmp_path, "ab_mlas", '"Pancholi","NDP"', '"Pancholi, KC","NDP"')
+    assert rows["provincial_riding:46"]["cross_check"] == {"source_id": "ab_mla_list", "agrees": True}
+
+
+# T-22 (docs/FINDINGS_officeholders.md E1): a blank councillor built as vacant
+# with no one confirming it; now it needs a coe_wards vacancies entry like the
+# other bodies.
+def _blank_councillor(tmp_path, listed):
+    raw, layers = _raw(tmp_path)
+    body = raw / "coe_wards" / "body"
+    body.write_text(body.read_text(encoding="utf-8").replace('"Pat Ward"', '""'), encoding="utf-8")
+    meta = json.loads((raw / "coe_wards" / "fetch.json").read_text(encoding="utf-8"))
+    if listed is None:
+        del meta["vacancies"]
+    else:
+        meta["vacancies"] = [{"seat_id": s} for s in listed]
+    (raw / "coe_wards" / "fetch.json").write_text(json.dumps(meta), encoding="utf-8")
+    return lambda: {r["seat_id"]: r for r in bo.build(raw, layers, set(), tmp_path, {})}
+
+
+def test_an_unlisted_council_vacancy_stops_the_build(tmp_path):
+    with pytest.raises(bo.BuildError, match="council_ward:papastew: vacant but not in coe_wards vacancies"):
+        _blank_councillor(tmp_path, [])()
+
+
+def test_a_listed_council_vacancy_publishes_vacant(tmp_path):
+    rows = _blank_councillor(tmp_path, ["council_ward:papastew"])()
+    assert rows["council_ward:papastew"]["vacant"] is True
+
+
+def test_a_ward_download_without_a_vacancies_list_stops_the_build(tmp_path):
+    with pytest.raises(bo.BuildError, match="coe_wards fetch.json has no vacancies list"):
+        _blank_councillor(tmp_path, None)()

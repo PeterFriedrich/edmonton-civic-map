@@ -83,6 +83,17 @@ def test_good_socrata_download_writes_fetch_json(net, tmp_path):
     assert len(json.loads((tmp_path / "coe_wards" / rec["file"]).read_text())["features"]) == 12
 
 
+# T-22: a council vacancy is listed like the other bodies', but the ward layer's
+# count is its 12 polygons, which a vacancy doesn't change.
+def test_a_council_vacancy_is_recorded_and_leaves_the_ward_count(net, tmp_path, monkeypatch):
+    v = {"seat_id": "council_ward:papastew", "name": "papastew", "confirmed": "2026-12-11", "source_url": "https://x/"}
+    monkeypatch.setitem(dl.SOURCES, "coe_wards", {**dl.SOURCES["coe_wards"], "vacancies": [v]})
+    _socrata(net[0], "b4er-5rp2", 12, [12])
+    rec = dl.download("coe_wards", tmp_path)
+    assert rec["row_count"] == rec["expected_row_count"] == 12
+    assert [v["seat_id"] for v in rec["vacancies"]] == ["council_ward:papastew"]
+
+
 def test_paging_runs_until_a_short_page_and_orders_on_id(net, tmp_path, monkeypatch):
     routes, seen = net
     monkeypatch.setattr(dl, "PAGE", 3)

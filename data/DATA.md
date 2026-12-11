@@ -39,7 +39,9 @@ publisher confirms goes in the source's `vacancies` list in `src/download.py`
 (`seat_id`, date confirmed, the page that says so). It lowers the expected
 count by one, is recorded in `fetch.json`, and the build fails unless the seats
 it publishes as vacant are exactly the listed ones on the map. A filled seat
-fails again until its entry comes out.
+fails again until its entry comes out. A council vacancy (a blank `councillor`
+in the ward layer `coe_wards`) needs an entry in `coe_wards`'s list too (T-22,
+2026-12-11), but doesn't lower its count: that is the 12 ward polygons.
 Open since 2026-11-03: EPSB Ward F (trustee resigned effective 2026-10-27, per
 the Ward F page; the trustees page read "Ward F - Vacant" until 2026-11-12) and Lac Ste.
 Anne-Parkland, division 67 (the Assembly's members page lists its member as
@@ -252,7 +254,7 @@ Use Python with `certifi`'s bundle. Do not disable verification.
 ### MLA list — Legislative Assembly of Alberta (`ab_mla_list`)
 - **URL:** https://www.assembly.ab.ca/members/members-of-the-legislative-assembly (HTML)
 - **Read:** 2026-10-16. One table row per member: a link `member-information?mid=<id>`, "Last, Honorific First", caucus, division. Former members are listed with "Former Member" in place of a division.
-- **Use:** each MLA's `contact_url` (the member page, `&legl=31`), and the MLA cross-check: the surname in `contacts.csv` must appear in the listed name for the same division. Same publisher as `contacts.csv`, so it catches a stale or mis-joined file, not a publisher error.
+- **Use:** each MLA's `contact_url` (the member page, `&legl=31`), and the MLA cross-check: the surname in `contacts.csv` must appear as whole words in the listed surname (before the first comma) for the same division, so "Brar" doesn't pass against "Brarson" (T-23, 2026-12-11). `contacts.csv` gives some surnames with post-nominals ("Amery, KC"), so both are cut at the first comma. Same publisher as `contacts.csv`, so it catches a stale or mis-joined file, not a publisher error.
 
 ### MPs — House of Commons
 - **Publisher / URL:** https://www.ourcommons.ca/Members/en/search?province=AB → CSV at `/Members/en/search/csv?province=AB`, XML at `/Members/en/search/xml?province=AB`
