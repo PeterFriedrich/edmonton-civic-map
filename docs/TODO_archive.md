@@ -8,6 +8,8 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **Owner runs:** `on the phone, open the live buildings test page, press "Whole city", and compare "None below z10", "Largest, outlines" and "Largest, boxes", flat and tilted` — DONE 2026-12-11: the owner chose boxes ("at the highest zoom levels, its impossible to tell the difference. so it would be just best performance"). Folded into `buildings.pmtiles` from z8; the trial files and buttons removed. The owner's follow-on idea, block masses for the suburbs, is T-25. (opened 2026-12-11)
+
 - [x] **T-21. A route for the first mid-term change through the cross-check** — DONE 2026-12-10: `data/midterm_changes.csv`, DECISIONS 2026-12-10 (fix 2, L3). Today a new mayor or a filled EPSB Ward F stops the build, and the only way through is a `data/name_variants.csv` entry that would publish a false `agrees: true` against the 2025 results. SPEC §4 says that seat's cross-check falls back to none: add an owner-approved list (seat, date, publisher's page) that does that, and a test that bars such a seat from a variant against the results. Due before Ward F is filled. Changes a data rule: propose the plan first.
 
 - [x] **T-13. Flag addresses where sources disagree, whatever their distance from a line** (audit 2026-11-13, L0). A short hand-kept list with a `source_url` per entry; the card says the two maps differ there and links both lookups. A data-contract change: propose the plan first. **Closed 2026-12-05:** `data/source_disagreements.csv` → `site/public/data/disagreements.json`; the card shows both trustees (DECISIONS 2026-12-05).

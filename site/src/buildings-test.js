@@ -7,9 +7,6 @@ import { Protocol } from "pmtiles";
 
 const TILES = new URL("data/buildings.pmtiles", location.href).href;
 const TERRAIN = new URL("data/terrain.pmtiles", location.href).href;
-// Trial (prototype/README.md "Buildings at z8 and z9"): the largest buildings for
-// the zoomed-out view, where the main file has none. Each file holds z8-z9 only.
-const FAR = { "far-foot": "data/buildings-far-footprints.pmtiles", "far-box": "data/buildings-far-boxes.pmtiles" };
 const CITY = [[-113.7138, 53.3374], [-113.2707, 53.7159]];  // the council wards' extent, as the main map opens
 const $ = (id) => document.getElementById(id);
 const dark = matchMedia("(prefers-color-scheme: dark)").matches;
@@ -31,7 +28,6 @@ const map = new maplibregl.Map({
     version: 8,
     sources: {
       buildings: { type: "vector", url: "pmtiles://" + TILES },
-      ...Object.fromEntries(Object.entries(FAR).map(([id, f]) => [id, { type: "vector", url: "pmtiles://" + new URL(f, location.href).href }])),
       // MapLibre's guidance is a separate source each for hillshade and 3D terrain.
       terrain: { type: "raster-dem", url: "pmtiles://" + TERRAIN, encoding: "mapbox", tileSize: 256 },
       shading: { type: "raster-dem", url: "pmtiles://" + TERRAIN, encoding: "mapbox", tileSize: 256 },
@@ -44,11 +40,6 @@ const map = new maplibregl.Map({
       { id: "buildings", type: "fill-extrusion", source: "buildings", "source-layer": "buildings",
         paint: { "fill-extrusion-color": colors.building, "fill-extrusion-height": ["get", "h"],
                  "fill-extrusion-base": 0, "fill-extrusion-opacity": 1 } },
-      // maxzoom 10: the main file takes over there; without it the z9 tiles would be stretched over it.
-      ...Object.keys(FAR).map((id) => ({
-        id, type: "fill-extrusion", source: id, "source-layer": "buildings", maxzoom: 10, layout: { visibility: "none" },
-        paint: { "fill-extrusion-color": colors.building, "fill-extrusion-height": ["get", "h"],
-                 "fill-extrusion-base": 0, "fill-extrusion-opacity": 1 } })),
     ],
   },
 });
@@ -77,14 +68,9 @@ fetch(TILES, { headers: { Range: "bytes=0-15" }, cache: "no-store" }).then((r) =
 function press(on, off) { $(on).setAttribute("aria-pressed", "true"); $(off).setAttribute("aria-pressed", "false"); }
 $("flat").onclick = () => { press("flat", "tilted"); map.easeTo({ pitch: 0, bearing: 0 }); };
 $("tilted").onclick = () => { press("tilted", "flat"); map.easeTo({ pitch: 60, bearing: -20 }); };
-const opacity = (o) => { for (const id of ["buildings", ...Object.keys(FAR)]) map.setPaintProperty(id, "fill-extrusion-opacity", o); };
+const opacity = (o) => map.setPaintProperty("buildings", "fill-extrusion-opacity", o);
 $("solid").onclick = () => { press("solid", "ghost"); opacity(1); };
 $("ghost").onclick = () => { press("ghost", "solid"); opacity(0.35); };
-function far(mode) {
-  for (const id of ["far-none", ...Object.keys(FAR)]) $(id).setAttribute("aria-pressed", String(id === mode));
-  for (const id of Object.keys(FAR)) map.setLayoutProperty(id, "visibility", id === mode ? "visible" : "none");
-}
-for (const id of ["far-none", ...Object.keys(FAR)]) $(id).onclick = () => far(id);
 $("city").onclick = () => map.fitBounds(CITY, { padding: 30, pitch: map.getPitch(), bearing: map.getBearing() });
 function ground(mode) {
   for (const id of ["t-off", "t-shade", "t-3d"]) $(id).setAttribute("aria-pressed", String(id === mode));

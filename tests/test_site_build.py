@@ -77,3 +77,13 @@ def test_about_page_carries_each_prescribed_attribution_verbatim(licence):
     (read from each licence 2026-10-16); a reworded credit is not compliance."""
     text = re.sub(r"<[^>]+>", "", (REPO / "site" / "about.html").read_text(encoding="utf-8"))
     assert f"Contains information licensed under the Open Government Licence – {licence}." in text
+
+
+# DECISIONS 2026-12-11: the map opens fitted to the city (about z8.9 on a phone),
+# so the building tiles must start at or below the map's minZoom or the opening
+# view has none. PMTiles v3 header: min zoom is byte 100.
+def test_building_tiles_start_at_the_maps_min_zoom():
+    min_zoom = float(re.search(r"minZoom: ([\d.]+)", (REPO / "site" / "src" / "map.js").read_text()).group(1))
+    header = (REPO / "site" / "public" / "data" / "buildings.pmtiles").read_bytes()[:127]
+    assert header[:8] == b"PMTiles\x03"
+    assert header[100] <= min_zoom

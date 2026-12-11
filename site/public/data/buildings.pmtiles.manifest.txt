@@ -4,24 +4,30 @@ file: buildings.pmtiles
 source: City of Edmonton - Rooflines (as of 2019), jpxi-a9a5
 source_url: https://data.edmonton.ca/d/jpxi-a9a5
 source_rows_updated: 2021-01-20
-retrieved: 2026-10-14
-last_verified: 2026-10-14
+retrieved: 2026-12-11 (re-download; source_sha256 unchanged since 2026-10-14)
+last_verified: 2026-12-11
 licence: Open Government Licence - City of Edmonton (the dataset's licence field reads "See Terms of Use")
 source_rows: 384228
 source_sha256: 258d687f407be88b5f95ceed117c727002db33b6b9c14827abe6041e3ae024e9 (rooflines.ndjson as written by prototype/rooflines.py)
-features: 384228
+features: 388402 (384228 footprints + 4174 boxes)
 layer: buildings
 attributes: h (building height in metres, one decimal)
 minzoom_by_footprint: z10 >= 400 m2, z11 >= 150 m2, z12 >= 50 m2, all from z13 (MIN_AREA in prototype/rooflines.py)
+far_boxes: z8 and z9 only, each building's smallest enclosing rotated rectangle; z8 >= 6400 m2 (619), z9 >= 1600 m2 (4174 in all) (FAR_MIN_AREA in prototype/rooflines.py)
 tool: tippecanoe v2.72.0 (PyPI wheel)
-command: tippecanoe -P -f -o buildings.pmtiles -l buildings -n buildings -N "City of Edmonton Rooflines (as of 2019), jpxi-a9a5, height only" -Z10 -z15 --no-feature-limit --no-tile-size-limit heights.ndjson
-# tiles_sha256 covers every tile's z/x/y and content. It is stable across rebuilds;
-# the file's own bytes are not (tippecanoe's metadata block differs run to run).
-tiles_sha256: f4194045b5244bc3fe73b5423a2f9daf7fd6e04b55315ae9d1ad86875eeaad20
+command: tippecanoe -P -f -o buildings.pmtiles -l buildings -n buildings -N "City of Edmonton Rooflines (as of 2019), jpxi-a9a5, height only" -Z8 -z15 --no-feature-limit --no-tile-size-limit heights.ndjson
+# tiles_sha256: sha256 over every tile in z, x, y order of "z/x/y\n" then the sha256
+# digest of the tile's stored bytes (method since 2026-12-11; the earlier value's
+# method was not recorded). Stable across rebuilds; the file's own bytes are not
+# (tippecanoe's metadata block differs run to run). The 2026-12-11 rebuild's z10-z15
+# tiles are byte-identical to the 2026-10-14 build's.
+tiles_sha256: 76f95fc7562305ecb7eb11d7353be5e2d5f1360d8b75d148883f99db7ff3925a
+z8: 2 tiles, 6371 bytes
+z9: 1 tiles, 39201 bytes
 z10: 4 tiles, 220103 bytes
 z11: 11 tiles, 1649681 bytes
 z12: 36 tiles, 3990316 bytes
 z13: 117 tiles, 5900231 bytes
 z14: 417 tiles, 7293546 bytes
 z15: 1385 tiles, 8964860 bytes
-total: 1970 tiles, 28018737 bytes of tiles
+total: 1973 tiles, 28064309 bytes of tiles
