@@ -7,7 +7,7 @@
 - **PRs:**
   - #134 (template update) merged. 34f5ac3 is on origin/master (`merge-base --is-ancestor` checked).
   - #135 (far-zoom boxes) merged. 586b5e4 is on origin/master (checked). The Pages deploy succeeded.
-  - **#136 (T-22, T-23) is OPEN**, waiting on the owner. It changes `src/`, so it is not self-mergeable.
+  - #136 (T-22, T-23) merged. c6a2743 and the branch tip 08179c6 are on origin/master (checked).
   - This handoff's PR.
 
 ## 1. Goal
@@ -36,7 +36,7 @@
   - Headless 390 px screenshots: the opening view shows the faint boxes now and nothing with the old file.
   - Docs: a DECISIONS row dated 2026-12-11; the `prototype/README.md` z8/z9 section rewritten; a note under T-8; the owner-run line archived.
   - **New T-25:** a trial of suburb block masses at z10–z12. The owner noticed that the suburbs blank out zoomed out because houses fall under the size cut-offs. Buffer-merge-shrink, at the median height.
-- **T-22 and T-23, #136, OPEN.**
+- **T-22 and T-23, #136, merged.**
   - **T-23:** `surname()` in `src/build_officeholders.py` cuts at the first comma and normalises. The check is now `f" {surname(contacts)} " in f" {surname(listed)} "`. Real `contacts.csv` has "Amery, KC" and "Jean, KC" as last names, which is why both sides are cut.
   - **T-22:**
     - `SOURCES["coe_wards"]["vacancies"] = []`.
@@ -50,13 +50,13 @@
   - Docs: a DECISIONS row dated 2026-12-11 for T-22; `data/DATA.md` "Office holders in use" and the MLA "Use" line; `docs/SPEC_data_schema.md` §2. T-22 and T-23 are archived.
 
 ### ⚠️ In Progress
-- Nothing mid-edit. #136 is waiting on the owner's merge.
+- Nothing.
 
 ### ❌ Blocking Issues
 - None. No open issues.
 
 ## 3. Technical Learnings
-- **The local `data/raw/coe_wards/fetch.json` (2026-10-21) has no `vacancies` key.** After #136, a local `python -m src.build_officeholders` stops with "coe_wards fetch.json has no vacancies list" until `python -m src.download` runs again. CI's refresh downloads every source, so it is unaffected.
+- **A `coe_wards` `fetch.json` from before #136 has no `vacancies` key**, and `build_officeholders` stops on it. The local raw data was re-downloaded on 2026-12-11 after the merge, so it now has `vacancies: []`. The local build passes and gives all 71 published seats unchanged. CI's refresh downloads every source.
 - **Folding low-zoom stand-ins into one PMTiles:** give the features `minzoom`/`maxzoom` in the `tippecanoe` member and lower `-Z`. The z≥10 tiles came out byte-identical, so the change can be proven by a tile-by-tile comparison: `pmtiles.reader.all_tiles(MmapSource(f))`.
 - **The PMTiles v3 header** has min zoom at byte 100 and max zoom at byte 101. No library is needed.
 - **Headless screenshot of the main map:** the map is below the fold at 390×844, so screenshot `.maplibregl-canvas`, not the page. `npx vite preview --port 4173` serves at `/`, not `/edmonton-civic-map/`.
@@ -65,22 +65,20 @@
 - On disk: 5.1 GB free after deleting the scratch.
 
 ## 4. Next Steps (prioritized)
-1. **Press Sync in the claude.ai Project** (#135 changed it):
+1. **Press Sync in the claude.ai Project** (#135 and #136 changed these):
    docs/BRIEF.md
-   After #136 merges, also:
    docs/SPEC_data_schema.md
    data/DATA.md
-2. **#136:** check its state. Once it has merged, confirm with `git merge-base --is-ancestor <merge sha> origin/master`. Then refresh the local raw data (`python -m src.download`, about 30 s and 43 MB) so local builds work.
-3. **T-20 plan** (a weekly `contact_url` check in `refresh.yml`). It changes CI, so propose it first. Match the surname as a whole word in the page body. It costs about 70 requests at a 1.5 s pace.
-4. **Monday 2026-12-14 refresh:** check `gh run list --workflow refresh.yml`, the recheck job, the MP-refused step, and that `disagreements.json` is unchanged. It is the first run to load `midterm_changes.csv` and, if #136 has merged, the `coe_wards` vacancies. Both should change nothing.
-5. **T-25 trial** (suburb block masses), when the owner wants it. It needs the rooflines re-download (about 3 min and 400 MB of scratch; run `df -h /` first) and the build venv (§5).
-6. **Still waiting on the owner:**
+2. **T-20 plan** (a weekly `contact_url` check in `refresh.yml`). It changes CI, so propose it first. Match the surname as a whole word in the page body. It costs about 70 requests at a 1.5 s pace.
+3. **Monday 2026-12-14 refresh:** check `gh run list --workflow refresh.yml`, the recheck job, the MP-refused step, and that `disagreements.json` is unchanged. It is the first run to load `midterm_changes.csv` and the `coe_wards` vacancies. Both should change nothing.
+4. **T-25 trial** (suburb block masses), when the owner wants it. It needs the rooflines re-download (about 3 min and 400 MB of scratch; run `df -h /` first) and the build venv (§5).
+5. **Still waiting on the owner:**
    - the City defect report (7 NOT SENT rows);
    - the league request;
    - the T-3 emails (the draft is kept in the S23 scratch with a `KEEP` file);
    - T-24's wording;
    - the picker tick.
-7. **Carried from S23:**
+6. **Carried from S23:**
    - when Ward F is filled, remove its `vacancies` entry and add a `midterm_changes.csv` row in one PR;
    - 2027-01-04, the first `recheck` issue, which is the C469B ward report;
    - the README licence table doesn't list `data/source_disagreements.csv` (a one-word PR).
