@@ -57,8 +57,6 @@ the lines that pass.
 - [ ] **T-12. `docs/ASSUMPTIONS.md` rows for the 2021 census population, when a published number first uses it** (`data/DATA.md` "Ward population"). Waiting: on 2026-12-04 nothing in `src/` or `site/` read `eg3i-f4bj`, and the index takes a row only once a published number rests on the premise (owner, S17). It fires with T-11 or with the lookup's ward-population line, whichever ships first. The premises to record then: the 4 renumbered neighbourhoods are joined by geometry, not number; all 860 Glenridding Ravine residents count in pihêsiwin; 34 neighbourhood edges moved since census day; a ward total is a sum of counts rounded to 5. Done when that build's PR adds a row for each premise its numbers rest on.
 - [ ] **T-15. Repeatable City-versus-board school-ward comparison** through every address, and a sweep of the rest of both ward lines against the bylaw text (audit 2026-11-13, L4; run by hand twice so far). The boards' layers state no licence: compare, do not publish (beyond the ward ids of DECISIONS 2026-12-05). A new module: propose the plan first.
 - [ ] **T-20. A weekly check of each `contact_url` page against the published holder** (`docs/FINDINGS_officeholders.md` fix 1, L5). The refresh fetches the 69 pages; a page that no longer names the holder's surname as a whole word in its body, or names someone for a seat published as vacant, holds the run. The only check that catches a holder who left while the source still names them (OH-1). Changes CI: propose the plan first.
-- [ ] **T-22. A council vacancy needs a cited `vacancies` entry like the other bodies** (fix 3, L2). A blank `councillor` in `b4er-5rp2` builds as vacant, held only by the diff check (experiment E1). Give `coe_wards` a `vacancies` list and pass its metadata to `vacancy_problems`, with a test.
-- [ ] **T-23. The MLA cross-check matches the surname as whole words of the listed surname** (fix 4, L3; OH-3), not as a substring of the whole listed name. With a test on the E6 case ("Brar" against "Brarson, Mr. Different").
 ### Waiting on the owner
 
 - [ ] **T-24. What the card's date says** (`docs/FINDINGS_officeholders.md` fix 5, L4). "Last checked" means the source was read that day, not that the holder was confirmed. Owner's choice: keep it, say "source read <date>", or keep it once T-20 makes it mean two pages agreed. The About page wording is the owner's.
@@ -74,6 +72,9 @@ the lines that pass.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-22. A council vacancy needs a cited `vacancies` entry like the other bodies** — DONE 2026-12-11 · `docs/TODO_archive.md`
+- [x] **T-23. The MLA cross-check matches the surname as whole words of the listed surname** — DONE 2026-12-11 · `docs/TODO_archive.md`
 
 - [x] **Owner runs:** compare the far-zoom building trial on the phone — DONE 2026-12-11 (boxes: outlines and boxes look the same zoomed out, boxes are smaller) · `docs/TODO_archive.md`
 - [x] **T-21. A route for the first mid-term change through the cross-check** — DONE 2026-12-10 · `docs/TODO_archive.md`

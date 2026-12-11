@@ -128,6 +128,11 @@ def given_surname(s):
     return f"{first.strip()} {last.strip().title()}"
 
 
+def surname(s):
+    """'Last, anything' -> normalised 'last'."""
+    return norm(s.partition(",")[0])
+
+
 # --- build ----------------------------------------------------------------------
 
 def _load(raw, sid):
@@ -233,6 +238,8 @@ def build(raw, layers, variants, published, midterm):
             names[f["properties"]["district_id"]] = f["properties"]["name"]
 
     wards_meta, wards_body = _load(raw, "coe_wards")
+    if "vacancies" not in wards_meta:  # a copy from before 2026-12-11 would skip the council check
+        raise BuildError("coe_wards fetch.json has no vacancies list: download it again")
     contacts_meta, contacts_body = _load(raw, "coe_council_contacts")
     results_meta, results_body = _load(raw, "coe_election_results_2025")
     epsb_meta, epsb_body = _load(raw, "epsb_trustees")
@@ -346,8 +353,10 @@ def build(raw, layers, variants, published, midterm):
             problems.append(f"{did}: contacts.csv names division {r['Constituency Name']!r}, the boundary file {names[did]!r}")
         name = " ".join(p for p in (r["MLA First Name"], r["MLA Last Name"]) if p)
         mid, listed_name = listed.get(norm(names[did]), (None, None))
-        # The members page lists "Last, Honorific First", so the surname is what compares.
-        agrees = listed_name is not None and norm(r["MLA Last Name"]) in norm(listed_name)
+        # The members page lists "Last, Honorific First", so the surname is what compares:
+        # as whole words, so "Brar" doesn't match "Brarson" (FINDINGS_officeholders E6).
+        # Both cut at the first comma: contacts.csv gives some as "Amery, KC".
+        agrees = listed_name is not None and f" {surname(r['MLA Last Name'])} " in f" {surname(listed_name)} "
         if not agrees:
             problems.append(f"{did}: '{name}' (ab_mlas) against {listed_name!r} (ab_mla_list)")
         url = f"{ASSEMBLY_URL}/members/members-of-the-legislative-assembly/member-information?mid={mid}&legl=31" if mid else None
@@ -387,7 +396,7 @@ def build(raw, layers, variants, published, midterm):
         problems.append(f"districts without a seat: {missing}")
     if dupes:
         problems.append(f"districts with more than one seat: {dupes}")
-    problems += vacancy_problems(rows, (epsb_meta, ecsd_meta, mla_meta, mp_meta))
+    problems += vacancy_problems(rows, (wards_meta, epsb_meta, ecsd_meta, mla_meta, mp_meta))
     problems += [f"{s}: in midterm_changes.csv but not a seat checked against the 2025 results"
                  for s in sorted(midterm.keys() - used)]
     for r in rows:

@@ -67,6 +67,10 @@ SOURCES = {
         "kind": "socrata", "dataset": "b4er-5rp2", "format": "geojson",
         "title": "City of Edmonton Ward Boundary and Council Composition_Current",
         "licence": OGL_EDMONTON, "expected_row_count": 12,
+        # A blank `councillor` builds as a vacant seat. Like the page sources below,
+        # it passes the build only once a person lists it here with the City's page.
+        # The count is ward polygons, so a vacancy doesn't lower it.
+        "vacancies": [],
     },
     "coe_public_school_wards": {
         "kind": "socrata", "dataset": "d7pj-rist", "format": "geojson",
@@ -201,7 +205,9 @@ def _now():
 
 def _expected(src):
     want = src["expected_row_count"]
-    return None if want is None else want - len(src.get("vacancies", []))
+    if want is None or src["kind"] != "page":  # only a page's count is its seats
+        return want
+    return want - len(src.get("vacancies", []))
 
 
 def _check_expected(sid, src, n):
@@ -394,7 +400,7 @@ def download(sid, out_root):
         rec = {"id": sid, "title": src["title"], **rec, "licence": src["licence"],
                "attribution": None,  # TODO.md "Exact attribution text"
                "retrieved_at": retrieved_at, "expected_row_count": _expected(src)}
-        if src["kind"] == "page":
+        if src["kind"] == "page" or "vacancies" in src:
             rec["vacancies"] = src.get("vacancies", [])
         (partial / "fetch.json").write_text(json.dumps(rec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     except BaseException:
