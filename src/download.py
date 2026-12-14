@@ -172,13 +172,13 @@ class BlockedError(DownloadError):
 _ssl = ssl.create_default_context(cafile=certifi.where())
 
 
-def _get(url):
+def _get(url, timeout=TIMEOUT_S):
     """(body, headers) for a 200 response; DownloadError otherwise."""
     for attempt in range(RETRIES + 1):
         time.sleep(PAUSE_S)
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-            with urllib.request.urlopen(req, timeout=TIMEOUT_S, context=_ssl) as r:
+            with urllib.request.urlopen(req, timeout=timeout, context=_ssl) as r:
                 if r.status != 200:
                     raise DownloadError(f"HTTP {r.status} from {url}")
                 return r.read(), dict(r.headers)

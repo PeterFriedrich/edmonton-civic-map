@@ -258,6 +258,13 @@ that was live for four days.
 - **No "all fine" issues.** An issue means a change or a break. The heartbeat
   is `last_verified` itself: the site's staleness warning (§6) shows a dead
   schedule, an expired token or a broken workflow without anyone watching.
+- **Each seat's official page must still name its holder** (T-20, 2026-12-14).
+  After the diff check, `src/check_contacts.py` fetches every `contact_url` of
+  the rebuild. A page that doesn't answer 200, doesn't name the holder's
+  surname as a whole word, or (Assembly and Commons pages, which stay up for
+  former members) doesn't mark the member as current holds the run like a
+  "review" row. A 403 from ourcommons.ca leaves those MPs unchecked and says so
+  in one open issue. Details: `data/DATA.md` "Office holders in use".
 - **A held change shows as stale, not as wrong.** Until the PR merges, the
   affected records stop advancing `last_verified` and age toward the warning.
 - **Nothing scraped is ever typed into a live session.** The issue body is

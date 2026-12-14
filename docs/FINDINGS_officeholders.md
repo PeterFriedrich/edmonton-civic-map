@@ -180,6 +180,11 @@ as "the fact is confirmed", and makes the card look fresher each week it stays
 wrong.
 **What would change it:** to SOUND, fix 1.
 
+*Fix 1 applied 2026-12-14 (T-20, `src/check_contacts.py`). Per-member
+Assembly and Commons pages keep naming a member who has left, so there the
+check reads the page's own current/former status, not the name; see
+`data/DATA.md` "Office holders in use". Not re-judged here.*
+
 ## Fixes, ranked (follow-ups; none applied)
 
 1. **A weekly check of each `contact_url` page against the published holder**

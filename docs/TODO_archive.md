@@ -8,6 +8,8 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-20. A weekly check of each `contact_url` page against the published holder** (`docs/FINDINGS_officeholders.md` fix 1, L5). The refresh fetches the 69 pages; a page that no longer names the holder's surname as a whole word in its body, or names someone for a seat published as vacant, holds the run. The only check that catches a holder who left while the source still names them (OH-1). Changes CI: propose the plan first. DONE 2026-12-14: `src/check_contacts.py` in `refresh.yml`; MLA and MP pages are per member, so they are checked on their current/former status too (DECISIONS 2026-12-14).
+
 - [x] **T-22. A council vacancy needs a cited `vacancies` entry like the other bodies** — DONE 2026-12-11: `coe_wards` has a `vacancies` list; tests E1-based in `tests/test_build_officeholders.py`. (fix 3, L2). A blank `councillor` in `b4er-5rp2` builds as vacant, held only by the diff check (experiment E1). Give `coe_wards` a `vacancies` list and pass its metadata to `vacancy_problems`, with a test.
 
 - [x] **T-23. The MLA cross-check matches the surname as whole words of the listed surname** — DONE 2026-12-11: both cut at the first comma (contacts.csv has "Amery, KC"); E6 test. (fix 4, L3; OH-3), not as a substring of the whole listed name. With a test on the E6 case ("Brar" against "Brarson, Mr. Different").
