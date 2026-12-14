@@ -96,3 +96,20 @@ def test_a_refused_mp_download_is_reported_without_failing_the_run():
     assert "DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}" in step
     assert re.search(r'"\$DOWNLOAD_OUTCOME" = success \]; then\n\s+gh issue close', step)
     assert "id: download\n        run: python -m src.download" in REFRESH
+
+
+def test_the_contact_check_runs_on_the_rebuild_before_anything_is_published():
+    """T-20: it must read the scratch rebuild, sit before the copy into
+    site/public/data, and fail the step (no continue-on-error) so it holds the run."""
+    step = _step("Check each contact page names its holder")
+    assert 'python -m src.check_contacts --officeholders "$SCRATCH/officeholders.json" --report "$REPORT"' in step
+    assert "continue-on-error" not in step and "if:" not in step
+    assert REFRESH.index("Check each contact page names its holder") < REFRESH.index("- name: Put the rebuild in place")
+    assert 'head -c 20000 "$REPORT/contacts.md"' in _step("File the held change or failure")
+
+
+def test_unchecked_mp_pages_are_reported_without_failing_the_run():
+    step = _step("Report unchecked MP contact pages").split("\n  recheck:\n", 1)[0]
+    assert "if: always()" in step and "continue-on-error: true" in step
+    assert '"$REPORT/contacts.json"' in step and '["refused"]' in step
+    assert "gh issue close" in step and "gh issue comment" not in step
