@@ -53,6 +53,8 @@ BLOCKED_PAUSE_S = 60
 AB_MLA_VACANCIES = [
     {"seat_id": "provincial_riding:67", "name": "Lac Ste. Anne-Parkland", "confirmed": "2026-11-03",
      "source_url": "https://www.assembly.ab.ca/members/members-of-the-legislative-assembly"},
+    {"seat_id": "provincial_riding:24", "name": "Calgary-South East", "confirmed": "2026-12-22",
+     "source_url": "https://www.assembly.ab.ca/members/members-of-the-legislative-assembly/member-information?mid=0923&legl=31"},
 ]
 
 SOURCES = {

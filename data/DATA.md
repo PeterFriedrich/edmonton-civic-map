@@ -45,7 +45,10 @@ in the ward layer `coe_wards`) needs an entry in `coe_wards`'s list too (T-22,
 Open since 2026-11-03: EPSB Ward F (trustee resigned effective 2026-10-27, per
 the Ward F page; the trustees page read "Ward F - Vacant" until 2026-11-12) and Lac Ste.
 Anne-Parkland, division 67 (the Assembly's members page lists its member as
-"Former Member"). Both publish as `vacant: true`. Since 2026-11-12 the EPSB
+"Former Member"). Both publish as `vacant: true`. Calgary-South East, division
+24, is off the map and publishes nothing, but lowers the Assembly's count: its
+member's page reads "Former Member", service ended 2026-12-15 (read 2026-12-22;
+it stopped the 2026-12-21 refresh, issue #142). Since 2026-11-12 the EPSB
 trustees page no longer reads "Ward F - Vacant": it lists "Ward F - Trustee
 Nickela Anderson and Trustee Jan Sawyer", the Ward D and I trustees covering it
 (the Ward F page says the same). That stopped the 2026-11-16 refresh (issue
