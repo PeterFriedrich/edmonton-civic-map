@@ -54,3 +54,46 @@
 - `cd ~/edmonton-civic-map && git fetch && git checkout master && git pull`. Then `gh issue list --state open`, `gh pr list` and `gh run list --workflow refresh.yml --limit 3`.
 - Checks: `.venv/bin/python -m pytest tests -q` gives 383; `scripts/check_doc_citations.py` has a baseline of 21 warnings.
 - No background processes are left running from this session.
+
+---
+
+# Session handoff: 2026-12-23, S28. Template update to 1363c36
+
+Appended here because the S27 file already used today's old-style name. **From 2026-12-24, name handoffs `YYYY-MM-DD_HHMM.md` (UTC), one file per session.** S28's next steps replace S27's §4 items 1 and 2.2; the rest of S27 §4 still stands.
+
+## 0. Session Metadata
+- **Model:** Opus 5.6 (`claude-opus-5-6`), no switch seen.
+- **Effort:** `$CLAUDE_EFFORT` reads `high` (checked at handoff).
+- **PR:** #146 (template update; this handoff is in it).
+
+## 1. Goal
+- Evaluate the 19-file template update, then apply it (owner said yes to a branch and PR).
+
+## 2. Current State
+### ✅ Completed
+- Dry run in a scratch clone (deleted), then `copier update` on branch `template-update-4577756`. The branch name is the evaluated commit; the template moved on, so the applied one is `1363c36`. The extra delta was read before taking it.
+- Conflicts in `CLAUDE.md` and the fit table in `docs/CHANGE_PIPELINE.md` resolved by hand. All fit answers kept; the two `/code-review` rows lost "(trial)". Nothing declined.
+- 554 tests pass, guards pass, `/code-review low` 0 findings, security review 0 findings.
+
+### ⚠️ In Progress
+- #146 waits on the owner's merge. It is high risk by path (`.github/workflows/tests.yml`), so no self-merge. The owner is asked to check the "Who it's for" and "What it answers" lines in `CLAUDE.md`.
+
+### ❌ Blocking Issues
+- None.
+
+## 3. Technical Learnings
+- `copier update` takes the template's HEAD at run time, not the commit evaluated. Compare `_commit` in `.copier-answers.yml` with the evaluated commit before resolving conflicts.
+- The private-data check is off here (no `private-data-check.json`). Its tests take the suite from about 15 s to 70–100 s.
+- Fit row "Fixes after a merge are counted" still says to start "before the `/code-review` trial is judged". The template has now judged it, so that trigger is dead; the owner hasn't been asked for a new one.
+
+## 4. Next Steps (prioritized)
+1. **After merging #146, press Sync in the claude.ai Project** (owner; the last two are carried from S27):
+   docs/BRIEF.md
+   docs/SPEC_data_schema.md
+   data/DATA.md
+2. Confirm #146 landed: `git fetch && grep _commit .copier-answers.yml` on `master` shows `1363c36`.
+3. Draft the City defect report and the community-league request together (S27 §4 item 2.1), if the owner says yes.
+
+## 5. Restoration Procedure
+- As S27 §5, but `pytest` gives 554 once #146 is merged (383 before), and the citation guard's baseline is 22 warnings.
+- No background processes are left running.
