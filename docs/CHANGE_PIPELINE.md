@@ -32,6 +32,9 @@ own copy; `copier update` keeps that edit.
      that this exists. Offer it; don't make it unasked.
 2. **Reproduce before you fix.** An open TODO item can be stale: re-measure
    its stated cause first.
+   - **A bug fix ships with a test that reproduces the bug:** red before the
+     fix, green after. If a test isn't practical, say why on the `Tested:`
+     line.
    - **Search `docs/DECISIONS.md` before changing a behaviour or a number**,
      for the file, function or term you're about to change. Say what it found
      in the plan or the description, or "no decision found". Checking "when
@@ -56,10 +59,9 @@ own copy; `copier update` keeps that edit.
 6. **Break each new or changed guard on purpose.** Revert the fix or mutate
    the check, confirm its test goes red, then restore it. A test that passes
    either way guards nothing; on template PR #37 this caught one.
-7. **Review the diff** (*trial*: follow it where the owner has started the
-   trial; TODO J in the template decides whether it becomes the rule). Run
-   `/code-review` on a diff that touches code, at the level below. Fix or resolve each finding with a reason. Docs-only diffs skip
-   this step.
+7. **Review the diff** (a habit; required on a high-risk PR, see 3.1). Run
+   `/code-review` on a diff that touches code, at the level below. Fix or
+   resolve each finding with a reason. Docs-only diffs skip this step.
    - `medium`: a change to a published number, a data contract or `src/`.
    - `low`: tooling, guards, tests.
    - `ultra`: only when the owner starts it; it is billed.
@@ -109,7 +111,7 @@ own copy; `copier update` keeps that edit.
        published number;
      - **medium:** other `src/`, `scripts/`, tests that change;
      - **low:** docs, `TODO.md`, handoffs, tests only added.
-   - `Code review:` (*trial*, with 1.7) the level, the finding count, and
+   - `Code review:` (with 1.7) the level, the finding count, and
      what happened to them ("medium, 4 findings: 2 fixed, 1 intended, 1
      pre-existing, now a TODO item"), or "skipped (docs only)".
    - `Tested:` what ran and what it returned (step 1.5), and old → new for
@@ -207,6 +209,22 @@ own copy; `copier update` keeps that edit.
 6. **An upstream data defect found on the way** goes in `docs/DATA_ISSUES.md`,
    with whether the publisher has been told.
 
+## Sharing an output with another project
+
+When one project reads a table another project derives (rather than
+re-deriving it from the same sources):
+
+- **The publisher** commits the table with its schema (columns, units, one
+  row means) and its data vintage, and tags the commit. A schema change is
+  plan-first (step 1.1) and gets a new tag.
+- **The consumer** reads it at a tag or commit, never from the publisher's
+  `master`, and checks a checksum, vendored or fetched. It records the source
+  in `data/DATA.md` like any other: `<repo>@<tag>` as the dataset id, plus the
+  checksum. Moving to a newer tag is a change in the consumer, shown old → new.
+
+Why: read from `master`, a publisher's change turns the consumer's CI red, or
+silently moves its numbers.
+
 ## When to stop and ask
 
 - A plan-first change (step 1.1).
@@ -238,12 +256,12 @@ the point: it shows the owner a gap, such as `master` with no required check.
 | | Verify, and show the output | adopted: habit; `bootstrap.sh` runs every guard |
 | | A moved published number shown old → new, with why | adopted: published tiers are `site/public/data/*`; `python -m src.diff_check` prints old → new for a rebuild, and #89 reported its rebuild matched the published file except `last_verified` |
 | | Break each new or changed guard on purpose | later: the next PR that adds or changes a guard; not done so far |
-| | Review the diff with `/code-review` (trial) | adopted (trial, owner started 2026-10-21): `/code-review` before a PR whose diff touches code, at the levels in step 1.7 |
+| | Review the diff with `/code-review` | adopted (owner started it as a trial 2026-10-21; a habit since the template made it one, 2026-12-23): `/code-review` before a PR whose diff touches code, at the levels in step 1.7 |
 | | `/security-review` on this repo's risky paths (list them) | later: the next diff that touches them; not run so far. Paths (owner confirmed 2026-11-20): the template defaults, plus `src/download.py` (fetches outside data) and `site/src/` code that handles the typed address or renders fetched text |
 | | A kind of finding seen twice is fixed at the source | later: no record of repeat findings is kept yet; start it with the fixes-after-merge count (step 4.5) |
 | | Commit each working unit | adopted: `CLAUDE.md`; habit |
 | The PR | A fresh branch from `origin/master` per PR | adopted: habit; `.githooks/pre-push` blocks a merged branch |
-| | `Code review:` line in the description (trial) | adopted (trial, from 2026-10-21): every PR description opens with it |
+| | `Code review:` line in the description | adopted (from 2026-10-21): every PR description opens with it |
 | | Pre-existing findings go to `TODO.md` or a ledger, not this PR | later: from the next PR with `/code-review` findings; not checked as a habit so far |
 | | A bug-fix PR names its cause | adopted: habit; #83 and #89 name their cause |
 | | The description carries `Tested:` and `Undo:` | adopted (owner confirmed 2026-11-20): from #91; used in #82–#83, missing from #84–#90 |
