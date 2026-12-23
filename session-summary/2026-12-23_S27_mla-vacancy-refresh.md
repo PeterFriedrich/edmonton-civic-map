@@ -63,11 +63,12 @@ Appended here because the S27 file already used today's old-style name. **From 2
 
 ## 0. Session Metadata
 - **Model:** Opus 5.6 (`claude-opus-5-6`), no switch seen.
-- **Effort:** `$CLAUDE_EFFORT` reads `high` (checked at handoff).
-- **PR:** #146 (template update; this handoff is in it).
+- **Effort:** `$CLAUDE_EFFORT` reads `high` (checked at the final handoff).
+- **PRs:** #146 (template update, merged by the owner), #147 (fit-table row, markdown only, self-merged on green CI), and this handoff's.
 
 ## 1. Goal
 - Evaluate the 19-file template update, then apply it (owner said yes to a branch and PR).
+- Then: fix the stale `/code-review` line in the fit table, and explain the City defect report to the owner.
 
 ## 2. Current State
 ### ✅ Completed
@@ -76,7 +77,7 @@ Appended here because the S27 file already used today's old-style name. **From 2
 - 554 tests pass, guards pass, `/code-review low` 0 findings, security review 0 findings.
 
 ### ⚠️ In Progress
-- Nothing. #146 merged 2026-12-23.
+- Nothing half-done. **An offer is open:** the owner asked what the City defect report is, got the explanation, and hasn't said whether to draft it. Nothing is drafted and the live data has not been re-checked.
 
 ### ❌ Blocking Issues
 - None.
@@ -86,14 +87,24 @@ Appended here because the S27 file already used today's old-style name. **From 2
 - The private-data check is off here (no `private-data-check.json`). Its tests take the suite from about 15 s to 70–100 s.
 - Fit row "Fixes after a merge are counted" is now adopted from #146 (owner): count from the `Cause:` lines of merged bug-fix PRs, so every bug-fix PR needs one.
 
+- **What the City defect report holds** (rows of `docs/DATA_ISSUES.md` with NOT SENT). Four go to the City:
+  1. 2026-10-10: `d7pj-rist` and `pwzf-sjj2` still name 2021-2025 trustees (5 of 9 public wards, 2 of 7 Catholic). The clearest error.
+  2. 2026-10-21: the 2026-10-19 republish of `b4er-5rp2` moved the outer edge in four wards, up to 80 m, away from `qqvh-dp5m`. A question: which edge is right isn't known.
+  3. 2026-10-17: `65fr-66s6` gives Anthony Henday South East (6665) the ward Sspomitapi; its addresses are all in Karhiio.
+  4. 2026-10-15: neighbouring wards overlap slightly or leave gaps. Minor. The provincial part of that row is Elections Alberta's, not the City's.
+- The other two NOT SENT rows (2026-11-13 and 2026-10-17, school-ward lines at six addresses) go to both school boards and Edmonton Elections: a separate message (T-3).
+- **The `confirm:` check on the City-report line in `TODO.md` can't pass.** `grep -c "NOT SENT" docs/DATA_ISSUES.md` prints 7: six rows plus the status legend on line 19. It also counts the two rows meant for the boards. Not fixed.
+
 ## 4. Next Steps (prioritized)
-1. **After merging #146, press Sync in the claude.ai Project** (owner; the last two are carried from S27):
+1. **Press Sync in the claude.ai Project** (owner; not confirmed done; skip any already synced). #146 changed the brief; the other two are carried from S27:
    docs/BRIEF.md
    docs/SPEC_data_schema.md
    data/DATA.md
-2. #146 is confirmed on `master`; nothing to do.
-3. Draft the City defect report and the community-league request together (S27 §4 item 2.1), if the owner says yes.
+2. **If the owner says yes to the City report:** re-check the four problems above against the live datasets first (evidence is from October 2026; `data/raw/` here dates from 2026-12-11, so download again), then draft one message, with the community-league licence request (details in `TODO.md`, "Waiting on the owner") included. The owner sends it. Then set those rows to SENT with the date.
+3. In the same PR, fix that `confirm:` check so it counts only table rows addressed to the City.
+4. From here on, every bug-fix PR carries a `Cause:` line; the fixes-after-merge count reads them.
+5. Then S27 §4 items 2.3 to 2.6, 3, 4 and 5, unchanged. The next refresh is Monday 2026-12-28.
 
 ## 5. Restoration Procedure
-- As S27 §5, but `pytest` gives 554 once #146 is merged (383 before), and the citation guard's baseline is 22 warnings.
+- As S27 §5, but `pytest` gives 554 (51 to 102 s on the server), and the citation guard's baseline is 22 warnings.
 - No background processes are left running.
