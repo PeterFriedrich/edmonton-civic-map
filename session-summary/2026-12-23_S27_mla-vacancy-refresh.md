@@ -76,7 +76,7 @@ Appended here because the S27 file already used today's old-style name. **From 2
 - 554 tests pass, guards pass, `/code-review low` 0 findings, security review 0 findings.
 
 ### ⚠️ In Progress
-- #146 waits on the owner's merge. It is high risk by path (`.github/workflows/tests.yml`), so no self-merge. The owner is asked to check the "Who it's for" and "What it answers" lines in `CLAUDE.md`.
+- Nothing. #146 merged 2026-12-23.
 
 ### ❌ Blocking Issues
 - None.
@@ -84,14 +84,14 @@ Appended here because the S27 file already used today's old-style name. **From 2
 ## 3. Technical Learnings
 - `copier update` takes the template's HEAD at run time, not the commit evaluated. Compare `_commit` in `.copier-answers.yml` with the evaluated commit before resolving conflicts.
 - The private-data check is off here (no `private-data-check.json`). Its tests take the suite from about 15 s to 70–100 s.
-- Fit row "Fixes after a merge are counted" still says to start "before the `/code-review` trial is judged". The template has now judged it, so that trigger is dead; the owner hasn't been asked for a new one.
+- Fit row "Fixes after a merge are counted" is now adopted from #146 (owner): count from the `Cause:` lines of merged bug-fix PRs, so every bug-fix PR needs one.
 
 ## 4. Next Steps (prioritized)
 1. **After merging #146, press Sync in the claude.ai Project** (owner; the last two are carried from S27):
    docs/BRIEF.md
    docs/SPEC_data_schema.md
    data/DATA.md
-2. Confirm #146 landed: `git fetch && grep _commit .copier-answers.yml` on `master` shows `1363c36`.
+2. #146 is confirmed on `master`; nothing to do.
 3. Draft the City defect report and the community-league request together (S27 §4 item 2.1), if the owner says yes.
 
 ## 5. Restoration Procedure
